@@ -10,6 +10,7 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 import 'package:animap_tracker/account_page.dart';
 import 'package:animap_tracker/config.dart';
+import 'package:animap_tracker/demo_data.dart';
 import 'package:animap_tracker/localization.dart';
 import 'package:animap_tracker/main.dart';
 
@@ -56,6 +57,7 @@ Widget app() => ChangeNotifierProvider(
 void main() {
   setUp(() {
     lang = 'fr';
+    apiUrl = 'http://serveur.test:8000';
     loadedHtml = null;
     loadedBaseUrl = null;
     rootBundle.clear(); // sinon map.html reste en cache d'un test à l'autre
@@ -104,6 +106,7 @@ void main() {
     expect(find.byType(MyHomePage), findsOneWidget);
     expect(loadedHtml, contains('$apiUrl/api/gps-data/last/'));
     expect(loadedHtml, isNot(contains('__API_URL__')));
+    expect(loadedHtml, contains('const demoPoints = null;'));
     expect(loadedBaseUrl, '$apiUrl/');
   });
 
@@ -117,6 +120,44 @@ void main() {
     expect(find.byType(MyHomePage), findsOneWidget);
   });
 
+  testWidgets('en démo, la connexion ouvre la carte avec des points simulés', (
+    tester,
+  ) async {
+    apiUrl = '';
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyHomePage), findsOneWidget);
+    expect(loadedHtml, contains('const demoPoints = [{"id_data":288'));
+    expect(loadedHtml, isNot(contains('__DEMO_POINTS__')));
+  });
+
+  testWidgets("en démo, la création de compte ouvre l'app", (tester) async {
+    apiUrl = '';
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Créer un compte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Créer un compte'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MyHomePage), findsOneWidget);
+  });
+
+  test('les points simulés vont du plus récent au plus ancien', () {
+    final now = DateTime.utc(2025, 6, 1, 12);
+    final points = demoPoints(now: now);
+
+    expect(points, hasLength(288));
+    expect(points.first['date'], '2025-06-01T12:00:00.000Z');
+    expect(points[1]['date'], '2025-06-01T11:55:00.000Z');
+    for (final point in points) {
+      final [lon, lat] = point['location']['coordinates'] as List<double>;
+      expect(lat, closeTo(48.745, 0.005));
+      expect(lon, closeTo(-3.42, 0.007));
+    }
+  });
+
   testWidgets('une inscription refusée affiche une erreur', (tester) async {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Créer un compte'));
@@ -126,6 +167,39 @@ void main() {
     expect(find.byType(AccountPage), findsOneWidget);
     expect(find.textContaining('Création du compte impossible'), findsOneWidget);
   });
+
+  for (final page in ['connexion', 'inscription', 'paramètres']) {
+    testWidgets('clavier ouvert, la page $page reste utilisable', (
+      tester,
+    ) async {
+      apiUrl = '';
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app());
+      if (page == 'inscription') {
+        await tester.tap(find.text('Créer un compte'));
+      } else if (page == 'paramètres') {
+        await tester.tap(find.text('Se connecter'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Paramètre'));
+      }
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(TextField).last);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull); // aucun débordement
+
+      final button = find.byType(ElevatedButton).last;
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(button).bottom, lessThanOrEqualTo(320));
+    });
+  }
 
   testWidgets('le bouton de langue parcourt les trois langues', (tester) async {
     await tester.pumpWidget(app());
