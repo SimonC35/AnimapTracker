@@ -60,7 +60,9 @@ lib/
 ├── zone_page.dart     # Réglage de la zone d'un animal
 ├── notifications.dart # Notifications Android
 ├── osm.dart           # Fond de carte OpenStreetMap
-├── settings_page.dart # Onglet Paramètres (langue et déconnexion)
+├── settings_page.dart # Compte, langue, notifications, déconnexion
+├── form_dialog.dart   # Petit formulaire réutilisable
+├── password.dart      # Empreinte du mot de passe (démo)
 ├── localization.dart  # Gestion des langues
 └── locales/           # Traductions (FR, EN, breton)
 ```
@@ -69,7 +71,7 @@ lib/
 
 Sans `API_URL`, l'application fonctionne sans serveur :
 
-- la connexion et la création de compte acceptent n'importe quelle saisie non vide ; le nom et l'e-mail sont gardés sur le téléphone, jamais le mot de passe ;
+- la connexion et la création de compte acceptent n'importe quelle saisie non vide. Un mot de passe choisi à l'inscription ou dans les paramètres est ensuite exigé pour cet e-mail. Seule son empreinte est enregistrée ;
 - un chien, un chat et un lapin se déplacent près de Lannion : 24 heures d'historique (un point toutes les 5 minutes), puis une nouvelle position toutes les 10 secondes ;
 - la carte montre les animaux en direct, leur zone et leur trajet sur 1, 6 ou 24 heures.
 
@@ -77,6 +79,7 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 
 ## Limites connues
 
+- Avec le serveur, le compte ne peut pas être modifié : il n'a pas encore de route pour cela.
 - Les zones ne sont surveillées que quand l'application tourne.
 - Les échanges avec le serveur se font en HTTP non chiffré.
 
@@ -87,6 +90,7 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 | `material_ui` | Composants Material (remplace `flutter/material.dart`) |
 | `provider` | Gestion d'état |
 | `shared_preferences` | Sauvegarde sur le téléphone |
+| `crypto` | Empreinte du mot de passe |
 | `http` | Requêtes vers l'API Django |
 | `flutter_local_notifications` | Notifications Android |
 | `flutter_map`, `latlong2` | Carte OpenStreetMap |

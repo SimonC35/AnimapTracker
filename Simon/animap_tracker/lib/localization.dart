@@ -14,6 +14,12 @@ class AppLocalization {
     'bzh': BzhLang().locales,
   };
 
+  static const names = {
+    'fr': 'Français',
+    'en': 'English',
+    'bzh': 'Brezhoneg',
+  };
+
   static List<String> languages() => _localizedValues.keys.toList();
 
   /// Langue suivante : français -> anglais -> breton -> français.

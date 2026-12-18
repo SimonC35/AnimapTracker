@@ -136,7 +136,7 @@ void main() {
       expect(find.text('Aucune alerte.'), findsOneWidget);
     });
 
-    testWidgets('petit écran et grand texte, sans débordement', (tester) async {
+    testWidgets('petit écran et grand texte, sur tous les onglets', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(320, 568);
       addTearDown(tester.view.reset);
@@ -144,6 +144,12 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      state.selectAnimal(1);
+      for (var tab = 1; tab < 5; tab++) {
+        navigation.changeTab(tab);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'onglet $tab');
+      }
     });
   });
 }

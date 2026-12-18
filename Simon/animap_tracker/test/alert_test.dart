@@ -104,6 +104,13 @@ void main() {
       expect(notifications.asked, isTrue);
     });
 
+    test("notifications coupées : l'alerte reste dans l'app", () async {
+      await state.setNotificationsEnabled(false);
+      await move([250]);
+      expect(types(), [AlertType.exit]);
+      expect(notifications.shown, isEmpty);
+    });
+
     test("l'imprécision du GPS ne déclenche rien", () async {
       for (final m in [195.0, 210.0, 198.0, 215.0, 190.0]) {
         await move([m]);

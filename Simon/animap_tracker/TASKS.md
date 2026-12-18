@@ -94,13 +94,13 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 6 : paramètres et compte
 
-- [ ] Afficher et modifier le nom et l'e-mail.
-- [ ] Changer le mot de passe, en demandant l'ancien.
-- [ ] Ne jamais enregistrer le mot de passe en clair.
-- [ ] Choix de la langue dans une liste.
-- [ ] Activer ou couper les notifications.
-- [ ] Déconnexion.
-- [ ] Réinitialiser les données de démo.
+- [x] Afficher et modifier le nom et l'e-mail.
+- [x] Changer le mot de passe, en demandant l'ancien.
+- [x] Ne jamais enregistrer le mot de passe en clair.
+- [x] Choix de la langue dans une liste.
+- [x] Activer ou couper les notifications.
+- [x] Déconnexion.
+- [x] Réinitialiser les données de démo.
 
 **Terminé quand** : un nom modifié reste après un redémarrage.
 

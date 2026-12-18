@@ -67,6 +67,24 @@ class EnLang {
     "_outsideTime": "Out of zone",
     "_demo": "Simulated data",
 
+    "_name": "Name",
+    "_accountTitle": "Account",
+    "_editAccount": "Edit account",
+    "_changePassword": "Change password",
+    "_oldPassword": "Old password",
+    "_newPassword": "New password",
+    "_confirmPassword": "Confirm new password",
+    "_errorOldPassword": "The old password is incorrect.",
+    "_errorConfirm": "The two new passwords are different.",
+    "_saved": "Changes saved.",
+    "_accountReadOnly": "The account cannot be edited from the app yet.",
+    "_preferences": "Preferences",
+    "_language": "Language",
+    "_notifications": "Notifications",
+    "_notificationsText": "When an animal leaves its zone or comes back",
+    "_reset": "Reset data",
+    "_resetText": "The original animals, zones and alerts will replace yours. Your account is kept.",
+
     "changeLanguage": "Brezhoneg",
   };
 }

@@ -67,6 +67,24 @@ class BzhLang {
     "_outsideTime": "Er-maez eus an takad",
     "_demo": "Roadennoù darvanet",
 
+    "_name": "Anv",
+    "_accountTitle": "Kont",
+    "_editAccount": "Kemmañ ar gont",
+    "_changePassword": "Cheñch ar ger-tremen",
+    "_oldPassword": "Ger-tremen kozh",
+    "_newPassword": "Ger-tremen nevez",
+    "_confirmPassword": "Kadarnaat an hini nevez",
+    "_errorOldPassword": "Direizh eo ar ger-tremen kozh.",
+    "_errorConfirm": "Disheñvel eo an daou c'her-tremen nevez.",
+    "_saved": "Kemm enrollet.",
+    "_accountReadOnly": "N'haller ket c'hoazh kemmañ ar gont adalek an arload.",
+    "_preferences": "Dibaboù",
+    "_language": "Yezh",
+    "_notifications": "Kemennoù",
+    "_notificationsText": "Pa'z a ul loen er-maez eus e dakad pe pa zistro",
+    "_reset": "Adderaouekaat ar roadennoù",
+    "_resetText": "Al loened, an takadoù hag ar galvoù-diwall orin a gemero lec'h ho re. Miret e vo ho kont.",
+
     "changeLanguage": "Français",
   };
 }

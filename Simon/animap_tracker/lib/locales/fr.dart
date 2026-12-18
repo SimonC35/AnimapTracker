@@ -67,6 +67,24 @@ class FrLang {
     "_outsideTime": "Hors zone",
     "_demo": "Données simulées",
 
+    "_name": "Nom",
+    "_accountTitle": "Compte",
+    "_editAccount": "Modifier le compte",
+    "_changePassword": "Changer le mot de passe",
+    "_oldPassword": "Ancien mot de passe",
+    "_newPassword": "Nouveau mot de passe",
+    "_confirmPassword": "Confirmer le nouveau",
+    "_errorOldPassword": "L'ancien mot de passe est incorrect.",
+    "_errorConfirm": "Les deux nouveaux mots de passe sont différents.",
+    "_saved": "Modification enregistrée.",
+    "_accountReadOnly": "Le compte ne peut pas encore être modifié depuis l'application.",
+    "_preferences": "Préférences",
+    "_language": "Langue",
+    "_notifications": "Notifications",
+    "_notificationsText": "Quand un animal sort de sa zone ou y revient",
+    "_reset": "Réinitialiser les données",
+    "_resetText": "Les animaux, zones et alertes de départ remplaceront les vôtres. Votre compte est conservé.",
+
     "changeLanguage": "English",
   };
 }

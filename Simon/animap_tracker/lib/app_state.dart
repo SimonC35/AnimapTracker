@@ -145,7 +145,7 @@ class AppState extends ChangeNotifier {
 
   void _send(AppData data, Alert alert) {
     final notifications = _notifications;
-    if (notifications == null) return;
+    if (notifications == null || !data.notifications) return;
     final texts = AppLocalization(lang: lang);
     final name = data.animals.firstWhere((a) => a.id == alert.animalId).name;
     unawaited(
@@ -227,6 +227,52 @@ class AppState extends ChangeNotifier {
     await _open((_) => Account(name: name, email: email));
   }
 
+  bool get canEditAccount => _repository.canEditAccount;
+
+  Future<void> updateAccount(String name, String email) async {
+    final data = _data;
+    if (data == null) return;
+    await _repository.updateEmail(email);
+    data.account = Account(name: name, email: email);
+    await _changed(data);
+  }
+
+  Future<void> changePassword(String oldPassword, String newPassword) =>
+      _repository.changePassword(oldPassword, newPassword);
+
+  bool get notificationsEnabled => _data?.notifications ?? true;
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    final data = _data;
+    if (data == null) return;
+    data.notifications = enabled;
+    if (enabled) _askPermission();
+    await _changed(data);
+  }
+
+  void _askPermission() => unawaited(
+    _notifications?.askPermission().catchError(
+      (Object e) => debugPrint('Notifications : $e'),
+    ),
+  );
+
+  /// Retrouve les animaux de départ. Le compte et les réglages sont gardés.
+  Future<void> resetData() async {
+    final data = _data;
+    if (data == null) return;
+    final initial = _repository.initialData();
+    data
+      ..animals = initial.animals
+      ..zones = initial.zones
+      ..alerts = initial.alerts
+      ..outside = initial.outside
+      ..positions = initial.positions;
+    _selectedId = null;
+    focus = null;
+    await _changed(data);
+    await refresh();
+  }
+
   void logout() {
     _timer?.cancel();
     _timer = null;
@@ -242,11 +288,7 @@ class AppState extends ChangeNotifier {
     _timer = Timer.periodic(_repository.refreshInterval, (_) => refresh());
     _notify();
     unawaited(refresh());
-    unawaited(
-      _notifications?.askPermission().catchError(
-        (Object e) => debugPrint('Notifications : $e'),
-      ),
-    );
+    if (data.notifications) _askPermission();
   }
 
   /// Ajoute les nouvelles positions et oublie celles de plus de 24 heures.

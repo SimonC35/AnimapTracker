@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:animap_tracker/config.dart';
 import 'package:animap_tracker/demo_data.dart';
 import 'package:animap_tracker/models.dart';
+import 'package:animap_tracker/password.dart';
 
 /// Erreur à montrer à l'utilisateur : [messageKey] est une clé de traduction.
 class DataException implements Exception {
@@ -24,6 +25,7 @@ class AppData {
     required this.alerts,
     required this.outside,
     required this.positions,
+    this.notifications = true,
   });
 
   Account? account;
@@ -32,6 +34,7 @@ class AppData {
   List<Alert> alerts; // la plus récente à la fin
   Set<int> outside; // animaux actuellement sortis de leur zone
   Map<int, List<Position>> positions; // par animal, la plus récente à la fin
+  bool notifications;
 }
 
 /// Accès aux données. Les pages ne savent pas d'où elles viennent.
@@ -45,11 +48,19 @@ abstract class Repository {
   Future<void> saveLang(String lang);
 
   Future<AppData> load();
+
+  /// Animaux et zones de départ, sans compte ni historique.
+  AppData initialData();
   Future<void> save(AppData data);
 
   /// Lèvent une [DataException] en cas de refus.
   Future<void> login(String email, String password);
   Future<void> register(String name, String email, String password);
+
+  /// Faux quand le serveur ne sait pas encore modifier un compte.
+  bool get canEditAccount;
+  Future<void> updateEmail(String email);
+  Future<void> changePassword(String oldPassword, String newPassword);
 
   /// Positions plus récentes que celles de [known], la plus récente à la fin.
   Future<List<Position>> newPositions(Animal animal, List<Position> known);
@@ -72,6 +83,15 @@ abstract class _LocalStorage implements Repository {
   }
 
   @override
+  AppData initialData() => AppData(
+    animals: [...defaultAnimals],
+    zones: {...defaultZones},
+    alerts: [],
+    outside: {},
+    positions: {},
+  );
+
+  @override
   Future<AppData> load() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -86,12 +106,13 @@ abstract class _LocalStorage implements Repository {
       }
     }
 
+    final initial = initialData();
     return AppData(
       account: read('account', (json) => Account.fromJson(json), null),
       animals: read(
         'animals',
         (json) => [for (final a in json as List) Animal.fromJson(a)],
-        [...defaultAnimals],
+        initial.animals,
       ),
       zones: read(
         'zones',
@@ -99,13 +120,14 @@ abstract class _LocalStorage implements Repository {
           for (final e in (json as Map<String, dynamic>).entries)
             int.parse(e.key): Zone.fromJson(e.value),
         },
-        {...defaultZones},
+        initial.zones,
       ),
       alerts: read(
         'alerts',
         (json) => [for (final a in json as List) Alert.fromJson(a)],
         [],
       ),
+      notifications: read('notifications', (json) => json as bool, true),
       outside: read('outside', (json) => {...(json as List).cast<int>()}, {}),
       positions: read(
         'positions',
@@ -131,6 +153,7 @@ abstract class _LocalStorage implements Repository {
       }),
       'alerts': jsonEncode(data.alerts),
       'outside': jsonEncode([...data.outside]),
+      'notifications': jsonEncode(data.notifications),
       'positions': jsonEncode({
         for (final e in data.positions.entries) '${e.key}': e.value,
       }),
@@ -160,11 +183,80 @@ class DemoRepository extends _LocalStorage {
   @override
   Duration get refreshInterval => const Duration(seconds: 10);
 
+  static const _passwordKey = 'demo_password';
+
+  /// Empreinte du mot de passe, jamais le mot de passe lui-même. [chosen] est
+  /// vrai s'il a été choisi à l'inscription ou dans les paramètres.
+  Future<void> _savePassword(String email, String password, bool chosen) async {
+    final salt = newSalt();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _passwordKey,
+      jsonEncode({
+        'email': email,
+        'salt': base64Encode(salt),
+        'hash': base64Encode(hashPassword(password, salt)),
+        'chosen': chosen,
+      }),
+    );
+  }
+
+  Future<({String email, bool chosen, bool Function(String) matches})?>
+  _savedPassword() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final json = jsonDecode(prefs.getString(_passwordKey)!);
+      final salt = base64Decode(json['salt'] as String);
+      final hash = json['hash'] as String;
+      return (
+        email: json['email'] as String,
+        chosen: json['chosen'] as bool,
+        matches: (String password) =>
+            base64Encode(hashPassword(password, salt)) == hash,
+      );
+    } catch (_) {
+      return null; // absente ou illisible
+    }
+  }
+
+  /// La démo accepte toute saisie, sauf un mauvais mot de passe pour un compte
+  /// dont le mot de passe a été choisi.
   @override
-  Future<void> login(String email, String password) async {}
+  Future<void> login(String email, String password) async {
+    final saved = await _savedPassword();
+    final chosen = saved != null && saved.email == email && saved.chosen;
+    if (chosen && !saved.matches(password)) {
+      throw const DataException('_errorLogin');
+    }
+    if (!chosen) await _savePassword(email, password, false);
+  }
 
   @override
-  Future<void> register(String name, String email, String password) async {}
+  Future<void> register(String name, String email, String password) =>
+      _savePassword(email, password, true);
+
+  @override
+  bool get canEditAccount => true;
+
+  @override
+  Future<void> updateEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_passwordKey);
+    if (saved == null) return;
+    await prefs.setString(
+      _passwordKey,
+      jsonEncode({...jsonDecode(saved) as Map<String, dynamic>, 'email': email}),
+    );
+  }
+
+  @override
+  Future<void> changePassword(String oldPassword, String newPassword) async {
+    final saved = await _savedPassword();
+    if (saved == null || !saved.matches(oldPassword)) {
+      throw const DataException('_errorOldPassword');
+    }
+    await _savePassword(saved.email, newPassword, true);
+  }
 
   @override
   Future<List<Position>> newPositions(
@@ -222,6 +314,16 @@ class ApiRepository extends _LocalStorage {
     });
     if (status != 201) throw const DataException('_errorRegister');
   }
+
+  // Le serveur n'a pas encore de route pour modifier un compte
+  @override
+  bool get canEditAccount => false;
+  @override
+  Future<void> updateEmail(String email) =>
+      throw UnsupportedError('Modification du compte');
+  @override
+  Future<void> changePassword(String oldPassword, String newPassword) =>
+      throw UnsupportedError('Modification du compte');
 
   @override
   Future<List<Position>> newPositions(
