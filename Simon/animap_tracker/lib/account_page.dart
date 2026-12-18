@@ -1,14 +1,12 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-// Main Class => global var (lang)
+import 'package:animap_tracker/app_state.dart';
+
 import 'package:animap_tracker/main.dart';
 
-// For Language Anglais / Français
-import 'package:animap_tracker/localization.dart';
-import 'package:animap_tracker/config.dart';
-
-import 'package:http/http.dart' as http;
+import 'package:animap_tracker/repository.dart';
+import 'package:animap_tracker/theme.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -22,7 +20,7 @@ class _AccountPageState extends State<AccountPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
-  String _errorMessage = '';
+  String _errorMessage = ''; // clé de traduction
 
   @override
   void dispose() {
@@ -32,11 +30,21 @@ class _AccountPageState extends State<AccountPage> {
     super.dispose();
   }
 
+  // Retire la page de connexion : le bouton retour n'y ramène plus
+  void _openApp() {
+    Navigator.pushAndRemoveUntil(context,
+      MaterialPageRoute(builder: (context) => MyHomePage()),
+      (route) => false,
+    );
+  }
+
   Future<void> _register() async {
-    if (demoMode) {
-      Navigator.push(context,
-                MaterialPageRoute(builder: (context) => MyHomePage()),
-              );
+    if (_nameController.text.trim().isEmpty ||
+        _emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty) {
+      setState(() {
+        _errorMessage = "_errorEmpty";
+      });
       return;
     }
 
@@ -45,33 +53,17 @@ class _AccountPageState extends State<AccountPage> {
       _errorMessage = '';
     });
 
-    final url = Uri.parse("$apiUrl/api/register/");
-    final body = jsonEncode({
-      "name": _nameController.text,
-      "email": _emailController.text,
-      "password": _passwordController.text,
-    });
-
     try {
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: body,
-      ).timeout(const Duration(seconds: 10));
-      if (!mounted) return;
-      if (response.statusCode == 201) {
-        Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => MyHomePage()),
-                );
-      } else {
-        setState(() {
-          _errorMessage = "Création du compte impossible : vérifiez les champs ou utilisez un autre e-mail.";
-        });
-      }
-    } catch (e) {
+      await context.read<AppState>().register(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (mounted) _openApp();
+    } on DataException catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Erreur de connexion: $e";
+        _errorMessage = e.messageKey;
       });
     } finally {
       if (mounted) {
@@ -86,7 +78,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(
-        AppLocalization(lang: lang).translation("_account"),
+        context.tr("_account"),
       )),
       // Défile quand le clavier réduit la hauteur disponible
       body: Center(
@@ -95,16 +87,16 @@ class _AccountPageState extends State<AccountPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock, size: 80, color: const Color.fromARGB(255, 66, 150, 101)),
+              Icon(Icons.lock, size: 80, color: AppColors.greenIcon),
 
               SizedBox(height: 20),
 
               TextField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: AppLocalization(lang: lang).translation("_user"),
+                  labelText: context.tr("_user"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.mail, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.person, size: 20, color: AppColors.greenIcon),
                 ),
               ),
 
@@ -112,10 +104,11 @@ class _AccountPageState extends State<AccountPage> {
 
               TextField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  labelText: AppLocalization(lang: lang).translation("_mail"),
+                  labelText: context.tr("_mail"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.mail, size: 20, color: AppColors.greenIcon),
                 ),
               ),
 
@@ -125,22 +118,25 @@ class _AccountPageState extends State<AccountPage> {
                 controller: _passwordController,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: AppLocalization(lang: lang).translation("_pass"),
+                  labelText: context.tr("_pass"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.lock, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.lock, size: 20, color: AppColors.greenIcon),
                 ),
               ),
 
               SizedBox(height: 20),
 
               if (_errorMessage.isNotEmpty)
-                Text(_errorMessage, style: TextStyle(color: Colors.red)),
+                Text(
+                  context.tr(_errorMessage),
+                  style: TextStyle(color: Colors.red),
+                ),
               SizedBox(height: 10),
 
               ElevatedButton(
                 onPressed: _isLoading ? null : _register,
                 child: Text(
-                  AppLocalization(lang: lang).translation("_account"),
+                  context.tr("_account"),
               )),
             ],
           ),

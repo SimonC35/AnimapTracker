@@ -1,4 +1,4 @@
-package com.example.animap_tracker
+package fr.animap.tracker
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,35 +1,307 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:animap_tracker/alert_page.dart';
+import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/config.dart';
 // Main Class => NavigationProvider
 import 'package:animap_tracker/main.dart';
+import 'package:animap_tracker/models.dart';
+import 'package:animap_tracker/osm.dart';
+import 'package:animap_tracker/theme.dart';
+import 'package:animap_tracker/widgets.dart';
 
-class Home extends StatefulWidget {
-  const Home(String lang, {super.key});
+class Home extends StatelessWidget {
+  const Home({super.key});
 
-  @override
-  State<Home> createState() => _HomeState();
-}
-
-class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
-    var height_ = MediaQuery.of(context).size.height;
+    final height = MediaQuery.sizeOf(context).height;
+    final state = context.watch<AppState>();
+    final navigation = context.read<NavigationProvider>();
+    final alerts = state.alerts.reversed.take(3).toList();
+    final unread = state.unreadAlerts;
 
     return Scaffold(
       body: Column(
         children: [
           TopBanner(
-            height: height_ / 2 * 0.35,
-            startColor: const Color.fromARGB(255, 49, 122, 78),
-            endColor: const Color.fromARGB(255, 111, 173, 110),
+            height: height / 2 * 0.35,
+            startColor: AppColors.green,
+            endColor: AppColors.greenLight,
           ),
-          SizedBox(height: 40),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (demoMode) const _DemoLabel(),
+                _Section(context.tr('_map'), onSeeAll: () {
+                  state.selectAnimal(null);
+                  navigation.changeTab(2);
+                }),
+                _MiniMap(
+                  onTap: () {
+                    state.selectAnimal(null);
+                    navigation.changeTab(2);
+                  },
+                ),
+                _Section(
+                  context.tr('_myAnimals'),
+                  onSeeAll: () => navigation.changeTab(1),
+                ),
+                AppCard(
+                  onTap: () => navigation.changeTab(1),
+                  child: state.animals.isEmpty
+                      ? Text(context.tr('_noAnimal'))
+                      : Column(
+                          children: [
+                            for (final a in state.animals) _AnimalRow(a),
+                          ],
+                        ),
+                ),
+                _Section(
+                  unread == 0
+                      ? context.tr('_lastAlerts')
+                      : '${context.tr('_lastAlerts')} ($unread)',
+                  onSeeAll: () => navigation.changeTab(3),
+                ),
+                if (alerts.isEmpty)
+                  AppCard(
+                    onTap: () => navigation.changeTab(3),
+                    child: Text(context.tr('_noAlert')),
+                  ),
+                for (final alert in alerts)
+                  AlertTile(alert, key: ValueKey(alert.id)),
+                if (state.animals.isNotEmpty) ...[
+                  SectionTitle(context.tr('_today')),
+                  const _Stats(),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
+
+class _DemoLabel extends StatelessWidget {
+  const _DemoLabel();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Icon(Icons.science_outlined, size: 16, color: Colors.grey.shade700),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          context.tr('_demo'),
+          style: TextStyle(color: Colors.grey.shade700),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title, {required this.onSeeAll});
+
+  final String title;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(flex: 3, child: SectionTitle(title)),
+      Flexible(
+        flex: 2,
+        child: TextButton(
+          onPressed: onSeeAll,
+          child: Text(context.tr('_seeAll')),
+        ),
+      ),
+    ],
+  );
+}
+
+class _AnimalRow extends StatelessWidget {
+  const _AnimalRow(this.animal);
+
+  final Animal animal;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      children: [
+        Expanded(child: Text('${speciesEmoji(animal.species)} ${animal.name}')),
+        Expanded(child: ZoneStatus(animal.id)),
+      ],
+    ),
+  );
+}
+
+/// Dernière position de tous les animaux. La carte les garde tous visibles.
+class _MiniMap extends StatefulWidget {
+  const _MiniMap({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  State<_MiniMap> createState() => _MiniMapState();
+}
+
+class _MiniMapState extends State<_MiniMap> {
+  final _controller = MapController();
+  final _tileProvider = osmTileProvider();
+  String? _framed;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final last = {
+      for (final a in state.animals)
+        a: ?state.positionsOf(a.id).lastOrNull,
+    };
+    final points = [for (final p in last.values) LatLng(p.lat, p.lon)];
+
+    if (points.isEmpty) {
+      _framed = null;
+      return AppCard(
+        onTap: widget.onTap,
+        child: Text(context.tr('_noPosition')),
+      );
+    }
+
+    final framing = points.join();
+    if (framing != _framed) {
+      _framed = framing;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _controller.fitCamera(
+          CameraFit.coordinates(
+            coordinates: points,
+            padding: const EdgeInsets.all(36),
+            maxZoom: 16,
+          ),
+        );
+      });
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 200,
+        child: Stack(
+          children: [
+            IgnorePointer(
+              child: FlutterMap(
+                mapController: _controller,
+                options: MapOptions(
+                  initialCenter: points.first,
+                  initialZoom: 15,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.none,
+                  ),
+                ),
+                children: [
+                  osmTiles(_tileProvider),
+                  MarkerLayer(
+                    markers: [
+                      for (final MapEntry(key: animal, value: p)
+                          in last.entries)
+                        Marker(
+                          point: LatLng(p.lat, p.lon),
+                          width: 40,
+                          height: 40,
+                          child: AnimalMarker(animal),
+                        ),
+                    ],
+                  ),
+                  const OsmAttribution(),
+                ],
+              ),
+            ),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: Semantics(
+                  button: true,
+                  label: context.tr('_map'),
+                  child: InkWell(onTap: widget.onTap),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Distance et temps hors zone de chaque animal depuis minuit.
+class _Stats extends StatelessWidget {
+  const _Stats();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day);
+
+    Widget row(String name, String distance, String outside, TextStyle? style) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(flex: 4, child: Text(name, style: style)),
+              Expanded(flex: 3, child: Text(distance, style: style)),
+              Expanded(flex: 3, child: Text(outside, style: style)),
+            ],
+          ),
+        );
+
+    return AppCard(
+      child: Column(
+        children: [
+          row(
+            '',
+            context.tr('_distance'),
+            context.tr('_outsideTime'),
+            const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          for (final a in state.animals)
+            () {
+              final stats = trackStats(
+                state.positionsOf(a.id),
+                state.zoneOf(a.id),
+                midnight,
+              );
+              final outside = stats.outside;
+              return row(
+                '${speciesEmoji(a.species)} ${a.name}',
+                formatDistance(stats.distance, state.lang),
+                outside == null
+                    ? context.tr('_noZone')
+                    : formatDuration(outside),
+                null,
+              );
+            }(),
+        ],
+      ),
+    );
+  }
+}
+
 class TopBanner extends StatelessWidget {
 
   final double height;

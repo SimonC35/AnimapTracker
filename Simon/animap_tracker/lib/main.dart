@@ -6,20 +6,35 @@ import 'package:animap_tracker/home.dart';
 import 'package:animap_tracker/list_page.dart';
 import 'package:animap_tracker/map_page.dart';
 import 'package:animap_tracker/alert_page.dart';
-import 'package:animap_tracker/login_page.dart';
+import 'package:animap_tracker/settings_page.dart';
 import 'package:animap_tracker/first_page.dart';
 
-// For Language Anglais / Français
-import 'package:animap_tracker/localization.dart';
-
-// Global language variable
-String lang = "fr";
+import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/notifications.dart';
+import 'package:animap_tracker/repository.dart';
+import 'package:animap_tracker/theme.dart';
 
 // Initialisation du Provider
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final notifications = PhoneNotifications();
+  final state = AppState(Repository(), notifications: notifications);
+  final navigation = NavigationProvider();
+  await state.loadLang();
+  try {
+    await notifications.init((alertId) {
+      state.openAlert(alertId);
+      navigation.changeTab(2);
+    });
+  } catch (e) {
+    debugPrint('Notifications indisponibles : $e');
+  }
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => NavigationProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => navigation),
+        ChangeNotifierProvider(create: (context) => state),
+      ],
       child: MyApp(),
     ),
   );
@@ -44,17 +59,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Animap Tracker',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 49, 122, 78)),
-      ),
+      theme: appTheme,
       routes: {
-        '/': (context) => FirstPage(lang),
-        '/Home': (context) => Home(lang),
-        '/ListPage': (context) => ListPage(lang),
+        '/': (context) => FirstPage(),
+        '/Home': (context) => Home(),
+        '/ListPage': (context) => ListPage(),
         '/MapPage': (context) => MapPage(),
-        '/AlertPage': (context) => AlertPage(lang),
-        '/LoginPage': (context) => LoginPage(),
+        '/AlertPage': (context) => AlertPage(),
+        '/SettingsPage': (context) => SettingsPage(),
       },
     );
   }
@@ -66,16 +78,17 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int currentIndex = context.watch<NavigationProvider>().currentIndex;
+    int unread = context.select<AppState, int>((state) => state.unreadAlerts);
 
     return Scaffold(
       body: IndexedStack(
         index: currentIndex,
         children: [
-          Home(lang), 
-          ListPage(lang), 
+          Home(), 
+          ListPage(), 
           MapPage(), 
-          AlertPage(lang), 
-          LoginPage()
+          AlertPage(), 
+          SettingsPage()
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -83,27 +96,31 @@ class MyHomePage extends StatelessWidget {
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.home, size: 35),
-            label: AppLocalization(lang: lang).translation("_home"),
+            label: context.tr("_home"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.dehaze, size: 35),
-            label: AppLocalization(lang: lang).translation("_list"),
+            label: context.tr("_list"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.map, size: 35),
-            label: AppLocalization(lang: lang).translation("_map"),
+            label: context.tr("_map"),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications, size: 35),
-            label: AppLocalization(lang: lang).translation("_alert"),
+            icon: Badge.count(
+              count: unread,
+              isLabelVisible: unread > 0,
+              child: Icon(Icons.notifications, size: 35),
+            ),
+            label: context.tr("_alert"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings, size: 35),
-            label: AppLocalization(lang: lang).translation("_setting"),
+            label: context.tr("_setting"),
           ),
         ],
-        selectedItemColor: const Color.fromARGB(255, 128, 38, 180),
-        unselectedItemColor: const Color.fromARGB(255, 62, 167, 185),
+        selectedItemColor: AppColors.green,
+        unselectedItemColor: Colors.grey.shade600,
         showUnselectedLabels: true,
         currentIndex: currentIndex,
         onTap: (index) {
