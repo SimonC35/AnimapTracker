@@ -106,14 +106,17 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 7 : finitions
 
-- [ ] Traduire tous les nouveaux textes en français, anglais et breton. Le breton est à faire relire.
-- [ ] Vérifier petits écrans, grands écrans et grande taille de texte.
-- [ ] Tests : zones, alertes, sauvegarde et chaque page.
-- [ ] Remplacer l'identifiant `com.example.animap_tracker` (l'app sera vue comme une nouvelle app).
-- [ ] Créer une vraie clé de signature, à ne jamais mettre dans git.
-- [ ] Vérifier l'icône de l'app.
-- [ ] Mettre à jour le README, avec des captures d'écran.
-- [ ] Passer en version 2.0.0 et tester l'APK sur le téléphone.
+- [x] Traduire tous les nouveaux textes en français, anglais et breton. Le breton est à faire relire.
+- [x] Vérifier petits écrans, grands écrans et grande taille de texte.
+- [x] Tests : zones, alertes, sauvegarde et chaque page.
+- [x] Remplacer l'identifiant `com.example.animap_tracker` (l'app sera vue comme une nouvelle app).
+- [ ] Créer une vraie clé de signature, à ne jamais mettre dans git (configuration prête, commande dans le README).
+- [x] Vérifier l'icône de l'app.
+- [x] Mettre à jour le README.
+- [ ] Ajouter des captures d'écran au README.
+- [x] Passer en version 2.0.0.
+- [ ] Tester l'APK 2.0.0 sur le téléphone.
+- [ ] Faire relire les textes en breton.
 
 ## Plus tard, avec un serveur
 

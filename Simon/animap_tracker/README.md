@@ -7,8 +7,12 @@ Application mobile de suivi GPS d'animaux, développée avec Flutter. Elle const
 
 ## Fonctionnalités
 
-- Affichage des N dernières positions GPS et du trajet sur une carte OpenStreetMap
-- Inscription et connexion via l'API Django
+- Accueil : mini-carte, état des animaux, dernières alertes, statistiques du jour
+- Carte OpenStreetMap : position en direct, trajet sur 1, 6 ou 24 heures, zone de chaque animal
+- Liste des animaux : ajout, renommage, suppression, recherche
+- Alertes et notifications Android quand un animal sort de sa zone ou y revient
+- Compte, langue et notifications réglables
+- Connexion à l'API Django, ou mode démonstration sans serveur
 - Disponible en **français**, **anglais** et **breton**
 
 ## Prérequis
@@ -38,6 +42,27 @@ flutter build apk --release
 # Compiler pour iOS (macOS requis)
 flutter build ios --release
 ```
+
+## Signer l'application
+
+Sans clé, l'APK est signé avec une clé de test : il s'installe, mais ne peut pas être publié.
+
+1. Créer la clé, une seule fois, en dehors du projet :
+
+   ```bash
+   keytool -genkeypair -v -keystore ~/animap-tracker.jks -keyalg RSA -keysize 2048 -validity 10000 -alias animap
+   ```
+
+2. Créer `android/key.properties` (ignoré par git) :
+
+   ```properties
+   storeFile=/chemin/complet/vers/animap-tracker.jks
+   storePassword=MOT_DE_PASSE
+   keyAlias=animap
+   keyPassword=MOT_DE_PASSE
+   ```
+
+La clé et son mot de passe ne vont **jamais** dans git. Il faut en garder une copie : sans eux, l'application ne peut plus être mise à jour.
 
 ## Structure
 

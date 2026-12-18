@@ -115,8 +115,14 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: SectionTitle(title)),
-      TextButton(onPressed: onSeeAll, child: Text(context.tr('_seeAll'))),
+      Expanded(flex: 3, child: SectionTitle(title)),
+      Flexible(
+        flex: 2,
+        child: TextButton(
+          onPressed: onSeeAll,
+          child: Text(context.tr('_seeAll')),
+        ),
+      ),
     ],
   );
 }

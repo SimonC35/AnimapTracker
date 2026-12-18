@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:animap_tracker/theme.dart';
+
 /// Notifications du téléphone. Elles ne partent que quand l'app tourne.
 abstract class Notifications {
   /// [onTap] reçoit l'identifiant de l'alerte touchée.
@@ -28,7 +30,7 @@ class AndroidNotifications implements Notifications {
     if (!_supported) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
       ),
       onDidReceiveNotificationResponse: (response) {
         final id = int.tryParse(response.payload ?? '');
@@ -66,6 +68,8 @@ class AndroidNotifications implements Notifications {
         android: AndroidNotificationDetails(
           'alerts',
           channel,
+          color: AppColors.green,
+          largeIcon: const DrawableResourceAndroidBitmap('notification_logo'),
           importance: Importance.high,
           priority: Priority.high,
         ),
