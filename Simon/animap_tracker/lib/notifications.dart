@@ -19,11 +19,13 @@ abstract class Notifications {
   });
 }
 
-class AndroidNotifications implements Notifications {
+class PhoneNotifications implements Notifications {
   final _plugin = FlutterLocalNotificationsPlugin();
 
   bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   Future<void> init(void Function(int alertId) onTap) async {
@@ -31,6 +33,12 @@ class AndroidNotifications implements Notifications {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_notification'),
+        // L'autorisation est demandée plus tard, à la connexion
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+        ),
       ),
       onDidReceiveNotificationResponse: (response) {
         final id = int.tryParse(response.payload ?? '');
@@ -39,7 +47,7 @@ class AndroidNotifications implements Notifications {
     );
   }
 
-  /// Nécessaire à partir d'Android 13.
+  /// Nécessaire sur iPhone, et à partir d'Android 13.
   @override
   Future<void> askPermission() async {
     if (!_supported) return;
@@ -48,6 +56,11 @@ class AndroidNotifications implements Notifications {
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.requestNotificationsPermission();
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true, sound: true);
   }
 
   @override
@@ -65,6 +78,7 @@ class AndroidNotifications implements Notifications {
       body: body,
       payload: '$alertId',
       notificationDetails: NotificationDetails(
+        iOS: const DarwinNotificationDetails(),
         android: AndroidNotificationDetails(
           'alerts',
           channel,

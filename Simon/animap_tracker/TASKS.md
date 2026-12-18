@@ -117,6 +117,8 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 - [x] Passer en version 2.0.0.
 - [ ] Tester l'APK 2.0.0 sur le téléphone.
 - [ ] Faire relire les textes en breton.
+- [x] Préparer l'iPhone : icône, notifications, iOS 15.
+- [ ] Compiler et tester sur l'iPhone, depuis le Mac.
 
 ## Plus tard, avec un serveur
 

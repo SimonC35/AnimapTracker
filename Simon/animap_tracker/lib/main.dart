@@ -17,7 +17,7 @@ import 'package:animap_tracker/theme.dart';
 // Initialisation du Provider
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final notifications = AndroidNotifications();
+  final notifications = PhoneNotifications();
   final state = AppState(Repository(), notifications: notifications);
   final navigation = NavigationProvider();
   await state.loadLang();

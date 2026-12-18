@@ -10,7 +10,7 @@ Application mobile de suivi GPS d'animaux, développée avec Flutter. Elle const
 - Accueil : mini-carte, état des animaux, dernières alertes, statistiques du jour
 - Carte OpenStreetMap : position en direct, trajet sur 1, 6 ou 24 heures, zone de chaque animal
 - Liste des animaux : ajout, renommage, suppression, recherche
-- Alertes et notifications Android quand un animal sort de sa zone ou y revient
+- Alertes et notifications quand un animal sort de sa zone ou y revient
 - Compte, langue et notifications réglables
 - Connexion à l'API Django, ou mode démonstration sans serveur
 - Disponible en **français**, **anglais** et **breton**
@@ -43,7 +43,19 @@ flutter build apk --release
 flutter build ios --release
 ```
 
-## Signer l'application
+## Installer sur un iPhone
+
+Il faut un Mac avec Xcode et Flutter, et un iPhone sous iOS 15 ou plus.
+
+1. Sur le Mac : `flutter pub get`, puis ouvrir `ios/Runner.xcworkspace` dans Xcode.
+2. Cible **Runner**, onglet **Signing & Capabilities** : choisir son identifiant Apple dans **Team**.
+3. Brancher l'iPhone et activer **Réglages > Confidentialité et sécurité > Mode développeur**.
+4. Lancer `flutter run --release`.
+5. Au premier lancement, accepter le développeur dans **Réglages > Général > VPN et gestion de l'appareil**.
+
+Avec un compte Apple gratuit, l'application expire au bout de 7 jours : relancer l'étape 4.
+
+## Signer l'application Android
 
 Sans clé, l'APK est signé avec une clé de test : il s'installe, mais ne peut pas être publié.
 
@@ -83,7 +95,7 @@ lib/
 ├── list_page.dart     # Liste des animaux
 ├── alert_page.dart    # Historique des alertes
 ├── zone_page.dart     # Réglage de la zone d'un animal
-├── notifications.dart # Notifications Android
+├── notifications.dart # Notifications Android et iPhone
 ├── osm.dart           # Fond de carte OpenStreetMap
 ├── settings_page.dart # Compte, langue, notifications, déconnexion
 ├── form_dialog.dart   # Petit formulaire réutilisable
@@ -117,5 +129,5 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 | `shared_preferences` | Sauvegarde sur le téléphone |
 | `crypto` | Empreinte du mot de passe |
 | `http` | Requêtes vers l'API Django |
-| `flutter_local_notifications` | Notifications Android |
+| `flutter_local_notifications` | Notifications du téléphone |
 | `flutter_map`, `latlong2` | Carte OpenStreetMap |
