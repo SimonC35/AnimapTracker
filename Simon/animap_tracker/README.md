@@ -45,7 +45,12 @@ flutter build ios --release
 lib/
 ├── main.dart          # Point d'entrée + navigation principale
 ├── config.dart        # Adresse du serveur (sans adresse : mode démonstration)
-├── demo_data.dart     # Positions GPS simulées
+├── models.dart        # Animal, position, zone, alerte, compte
+├── repository.dart    # Accès aux données (simulées ou serveur) et sauvegarde
+├── demo_data.dart     # Animaux et déplacements simulés
+├── app_state.dart     # État partagé : langue, compte, animaux, positions
+├── theme.dart         # Couleurs et thème
+├── widgets.dart       # Composants communs
 ├── first_page.dart    # Connexion
 ├── account_page.dart  # Création de compte
 ├── home.dart          # Accueil
@@ -62,15 +67,15 @@ assets/html/map.html   # Carte Leaflet
 
 Sans `API_URL`, l'application fonctionne sans serveur :
 
-- la connexion et la création de compte acceptent n'importe quelle saisie non vide, rien n'est enregistré ;
-- la carte affiche 24 heures de positions simulées d'un animal près de Lannion (288 points, un toutes les 5 minutes).
+- la connexion et la création de compte acceptent n'importe quelle saisie non vide ; le nom et l'e-mail sont gardés sur le téléphone, jamais le mot de passe ;
+- un chien, un chat et un lapin se déplacent près de Lannion : 24 heures d'historique (un point toutes les 5 minutes), puis une nouvelle position toutes les 10 secondes ;
+- la carte n'affiche que le chien pour l'instant, sans le direct.
 
 Une connexion Internet reste nécessaire pour le fond de carte.
 
 ## Limites connues
 
 - Les pages Liste et Alertes sont vides pour l'instant.
-- Le formulaire de l'onglet Paramètres n'est pas relié au serveur.
 - Les échanges avec le serveur se font en HTTP non chiffré.
 
 ## Dépendances principales
@@ -79,5 +84,6 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 |---|---|
 | `material_ui` | Composants Material (remplace `flutter/material.dart`) |
 | `provider` | Gestion d'état |
+| `shared_preferences` | Sauvegarde sur le téléphone |
 | `http` | Requêtes vers l'API Django |
 | `webview_flutter` | Affichage de la carte Leaflet (`assets/html/map.html`) |

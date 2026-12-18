@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 // Other file .dart
 import 'package:animap_tracker/home.dart';
@@ -10,33 +9,21 @@ import 'package:animap_tracker/alert_page.dart';
 import 'package:animap_tracker/settings_page.dart';
 import 'package:animap_tracker/first_page.dart';
 
-// For Language Anglais / Français
-import 'package:animap_tracker/localization.dart';
-
-// Global language variable
-String lang = "fr";
-
-/// Relit la langue enregistrée sur le téléphone.
-Future<void> loadLang() async {
-  final prefs = await SharedPreferences.getInstance();
-  final saved = prefs.getString('lang');
-  if (AppLocalization.languages().contains(saved)) lang = saved!;
-}
-
-/// Change la langue et l'enregistre pour le prochain démarrage.
-Future<void> changeLang(String newLang) async {
-  lang = newLang;
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.setString('lang', newLang);
-}
+import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/repository.dart';
+import 'package:animap_tracker/theme.dart';
 
 // Initialisation du Provider
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await loadLang();
+  final state = AppState(Repository());
+  await state.loadLang();
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => NavigationProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => NavigationProvider()),
+        ChangeNotifierProvider(create: (context) => state),
+      ],
       child: MyApp(),
     ),
   );
@@ -61,16 +48,13 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Animap Tracker',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 49, 122, 78)),
-      ),
+      theme: appTheme,
       routes: {
-        '/': (context) => FirstPage(lang),
-        '/Home': (context) => Home(lang),
-        '/ListPage': (context) => ListPage(lang),
+        '/': (context) => FirstPage(),
+        '/Home': (context) => Home(),
+        '/ListPage': (context) => ListPage(),
         '/MapPage': (context) => MapPage(),
-        '/AlertPage': (context) => AlertPage(lang),
+        '/AlertPage': (context) => AlertPage(),
         '/SettingsPage': (context) => SettingsPage(),
       },
     );
@@ -88,10 +72,10 @@ class MyHomePage extends StatelessWidget {
       body: IndexedStack(
         index: currentIndex,
         children: [
-          Home(lang), 
-          ListPage(lang), 
+          Home(), 
+          ListPage(), 
           MapPage(), 
-          AlertPage(lang), 
+          AlertPage(), 
           SettingsPage()
         ],
       ),
@@ -100,27 +84,27 @@ class MyHomePage extends StatelessWidget {
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.home, size: 35),
-            label: AppLocalization(lang: lang).translation("_home"),
+            label: context.tr("_home"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.dehaze, size: 35),
-            label: AppLocalization(lang: lang).translation("_list"),
+            label: context.tr("_list"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.map, size: 35),
-            label: AppLocalization(lang: lang).translation("_map"),
+            label: context.tr("_map"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications, size: 35),
-            label: AppLocalization(lang: lang).translation("_alert"),
+            label: context.tr("_alert"),
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings, size: 35),
-            label: AppLocalization(lang: lang).translation("_setting"),
+            label: context.tr("_setting"),
           ),
         ],
-        selectedItemColor: const Color.fromARGB(255, 128, 38, 180),
-        unselectedItemColor: const Color.fromARGB(255, 62, 167, 185),
+        selectedItemColor: AppColors.green,
+        unselectedItemColor: Colors.grey.shade600,
         showUnselectedLabels: true,
         currentIndex: currentIndex,
         onTap: (index) {

@@ -33,14 +33,14 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 1 : fondations
 
-- [ ] Modèles `Animal`, `Position`, `Zone`, `Alerte`, `Compte`.
-- [ ] Une interface d'accès aux données, avec une version locale simulée. Les pages ne savent pas d'où viennent les données.
-- [ ] Conserver les appels existants au serveur (connexion, inscription, dernières positions).
-- [ ] Sauvegarde sur le téléphone avec `shared_preferences` : animaux, zones, alertes, compte, langue.
-- [ ] Simulation de 3 animaux (chien, chat, lapin), dont un qui sort régulièrement de sa zone.
-- [ ] Simulation du direct : nouvelles positions pendant l'utilisation, en accéléré pour la démo.
-- [ ] Remplacer la variable globale `lang` par un état partagé avec `provider`.
-- [ ] Thème commun et composants réutilisables (cartes, titres, état vide).
+- [x] Modèles `Animal`, `Position`, `Zone`, `Alerte`, `Compte`.
+- [x] Une interface d'accès aux données, avec une version locale simulée. Les pages ne savent pas d'où viennent les données.
+- [x] Conserver les appels existants au serveur (connexion, inscription, dernières positions).
+- [x] Sauvegarde sur le téléphone avec `shared_preferences` : animaux, zones, alertes, compte, langue.
+- [x] Simulation de 3 animaux (chien, chat, lapin), dont un qui sort régulièrement de sa zone.
+- [x] Simulation du direct : nouvelles positions pendant l'utilisation, en accéléré pour la démo.
+- [x] Remplacer la variable globale `lang` par un état partagé avec `provider`.
+- [x] Thème commun et composants réutilisables (cartes, titres, état vide).
 
 **Terminé quand** : les animaux et leurs positions survivent à un redémarrage.
 

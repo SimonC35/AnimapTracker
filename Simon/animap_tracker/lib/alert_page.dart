@@ -1,18 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-// Main Class => global var (lang)
-import 'package:animap_tracker/main.dart';
-
-// For Language Anglais / Français
-import 'package:animap_tracker/localization.dart';
+import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/widgets.dart';
 
 class AlertPage extends StatelessWidget {
- const AlertPage(String lang, {super.key});
+  const AlertPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(AppLocalization(lang: lang).translation("_alertText")),
-    );
-  }
+  Widget build(BuildContext context) =>
+      EmptyState(icon: Icons.notifications, text: context.tr("_alertText"));
 }

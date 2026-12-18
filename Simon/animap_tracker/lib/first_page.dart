@@ -1,18 +1,17 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-// Main Class => global var (lang)
+import 'package:animap_tracker/app_state.dart';
+
 import 'package:animap_tracker/main.dart';
 import 'package:animap_tracker/account_page.dart';
 
-// For Language Anglais / Français
 import 'package:animap_tracker/localization.dart';
-import 'package:animap_tracker/config.dart';
-
-import 'package:http/http.dart' as http;
+import 'package:animap_tracker/repository.dart';
+import 'package:animap_tracker/theme.dart';
 
 class FirstPage extends StatefulWidget {
-  const FirstPage(String lang, {super.key});
+  const FirstPage({super.key});
 
   @override
   State<FirstPage> createState() => _FirstPageState();
@@ -47,40 +46,21 @@ class _FirstPageState extends State<FirstPage> {
       return;
     }
 
-    if (demoMode) {
-      _openApp();
-      return;
-    }
-
     setState(() {
       _isLoading = true;
       _errorMessage = '';
     });
 
-    final url = Uri.parse("$apiUrl/api/login/");
-    final body = jsonEncode({
-      "email": _emailController.text,
-      "password": _passwordController.text,
-    });
-
     try {
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: body,
-      ).timeout(const Duration(seconds: 10));
-      if (!mounted) return;
-      if (response.statusCode == 200) {
-        _openApp();
-      } else {
-        setState(() {
-          _errorMessage = "_errorLogin";
-        });
-      }
-    } catch (e) {
+      await context.read<AppState>().login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (mounted) _openApp();
+    } on DataException catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "_errorNetwork";
+        _errorMessage = e.messageKey;
       });
     } finally {
       if (mounted) {
@@ -102,7 +82,7 @@ class _FirstPageState extends State<FirstPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
             
-              Icon(Icons.lock, size: 80, color: const Color.fromARGB(255, 66, 150, 101)),
+              Icon(Icons.lock, size: 80, color: AppColors.greenIcon),
 
               SizedBox(height: 20),
 
@@ -110,9 +90,9 @@ class _FirstPageState extends State<FirstPage> {
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  labelText: AppLocalization(lang: lang).translation("_user"),
+                  labelText: context.tr("_user"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.person, size: 20, color: AppColors.greenIcon),
                 ),
               ),
 
@@ -122,16 +102,16 @@ class _FirstPageState extends State<FirstPage> {
                 controller: _passwordController,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: AppLocalization(lang: lang).translation("_pass"),
+                  labelText: context.tr("_pass"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.lock, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.lock, size: 20, color: AppColors.greenIcon),
                 ),
               ),
 
               SizedBox(height: 20),
               if (_errorMessage.isNotEmpty)
                 Text(
-                  AppLocalization(lang: lang).translation(_errorMessage),
+                  context.tr(_errorMessage),
                   style: TextStyle(color: Colors.red),
                 ),
               SizedBox(height: 10),
@@ -140,7 +120,7 @@ class _FirstPageState extends State<FirstPage> {
                   : ElevatedButton(
                     onPressed: _login,
                     child: Text(
-                      AppLocalization(lang: lang).translation("_login"),
+                      context.tr("_login"),
                     )),
               Divider(
                 color: Colors.black,
@@ -153,14 +133,15 @@ class _FirstPageState extends State<FirstPage> {
                   );
                 },
                 child: Text(
-                  AppLocalization(lang: lang).translation("_account"),
+                  context.tr("_account"),
               )),
               ElevatedButton(
-                onPressed: () => setState(() {
-                  changeLang(AppLocalization.next(lang));
-                }),
+                onPressed: () {
+                  final state = context.read<AppState>();
+                  state.changeLang(AppLocalization.next(state.lang));
+                },
                 child: Text(
-                  AppLocalization(lang: lang).translation("changeLanguage"),
+                  context.tr("changeLanguage"),
               )),
             ],
           ),

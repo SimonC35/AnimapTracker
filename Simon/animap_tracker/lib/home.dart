@@ -3,9 +3,10 @@ import 'package:provider/provider.dart';
 
 // Main Class => NavigationProvider
 import 'package:animap_tracker/main.dart';
+import 'package:animap_tracker/theme.dart';
 
 class Home extends StatefulWidget {
-  const Home(String lang, {super.key});
+  const Home({super.key});
 
   @override
   State<Home> createState() => _HomeState();
@@ -21,8 +22,8 @@ class _HomeState extends State<Home> {
         children: [
           TopBanner(
             height: height_ / 2 * 0.35,
-            startColor: const Color.fromARGB(255, 49, 122, 78),
-            endColor: const Color.fromARGB(255, 111, 173, 110),
+            startColor: AppColors.green,
+            endColor: AppColors.greenLight,
           ),
           SizedBox(height: 40),
         ],

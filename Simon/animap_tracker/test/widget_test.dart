@@ -10,10 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'package:animap_tracker/account_page.dart';
+import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/config.dart';
-import 'package:animap_tracker/demo_data.dart';
 import 'package:animap_tracker/localization.dart';
 import 'package:animap_tracker/main.dart';
+import 'package:animap_tracker/repository.dart';
 
 String? loadedHtml;
 String? loadedBaseUrl;
@@ -50,15 +51,17 @@ class FakeWebViewWidget extends PlatformWebViewWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
-Widget app() => ChangeNotifierProvider(
-  create: (_) => NavigationProvider(),
+Widget app() => MultiProvider(
+  providers: [
+    ChangeNotifierProvider(create: (_) => NavigationProvider()),
+    ChangeNotifierProvider(create: (_) => AppState(Repository())),
+  ],
   child: const MyApp(),
 );
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    lang = 'fr';
     apiUrl = 'http://serveur.test:8000';
     loadedHtml = null;
     loadedBaseUrl = null;
@@ -79,9 +82,9 @@ void main() {
     String button,
     int status,
   ) async {
-    late http.Request sent;
+    http.Request? sent; // la première : les positions suivent
     final client = MockClient((request) async {
-      sent = request;
+      sent ??= request;
       return http.Response('{}', status);
     });
     await fillFields(tester);
@@ -89,7 +92,7 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, button));
       await tester.pumpAndSettle();
     }, () => client);
-    return sent;
+    return sent!;
   }
 
   testWidgets('une connexion refusée reste sur la page', (tester) async {
@@ -136,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MyHomePage), findsOneWidget);
-    expect(loadedHtml, contains('const demoPoints = [{"id_data":288'));
+    expect(loadedHtml, contains('const demoPoints = [{"date":'));
     expect(loadedHtml, isNot(contains('__DEMO_POINTS__')));
   });
 
@@ -150,20 +153,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MyHomePage), findsOneWidget);
-  });
-
-  test('les points simulés vont du plus récent au plus ancien', () {
-    final now = DateTime.utc(2025, 6, 1, 12);
-    final points = demoPoints(now: now);
-
-    expect(points, hasLength(288));
-    expect(points.first['date'], '2025-06-01T12:00:00.000Z');
-    expect(points[1]['date'], '2025-06-01T11:55:00.000Z');
-    for (final point in points) {
-      final [lon, lat] = point['location']['coordinates'] as List<double>;
-      expect(lat, closeTo(48.745, 0.005));
-      expect(lon, closeTo(-3.42, 0.007));
-    }
   });
 
   testWidgets('une inscription refusée affiche une erreur', (tester) async {
@@ -246,15 +235,15 @@ void main() {
   });
 
   test('la langue choisie est relue au démarrage', () async {
-    await changeLang('bzh');
-    lang = 'fr';
-    await loadLang();
-    expect(lang, 'bzh');
+    await AppState(Repository()).changeLang('bzh');
+    final state = AppState(Repository());
+    await state.loadLang();
+    expect(state.lang, 'bzh');
 
     SharedPreferences.setMockInitialValues({'lang': 'inconnue'});
-    lang = 'fr';
-    await loadLang();
-    expect(lang, 'fr');
+    final other = AppState(Repository());
+    await other.loadLang();
+    expect(other.lang, 'fr');
   });
 
   testWidgets('le bouton de langue parcourt les trois langues', (tester) async {
@@ -263,7 +252,7 @@ void main() {
       await tester.tap(find.text(next));
       await tester.pump();
     }
-    expect(lang, 'fr');
+    expect(find.text('English'), findsOneWidget); // retour au français
   });
 
   test('chaque langue a tous les textes', () {
