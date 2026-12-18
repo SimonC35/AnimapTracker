@@ -1,20 +1,20 @@
 class BzhLang {
   final locales = const {
     "_user": "Den",
-    "_mail": "Mail",
+    "_mail": "Postel",
     "_pass": "Ger tremen",
 
     "_home": "Digemer",
-    "_list": "Liste",
-    "_map": "Carte",
-    "_alert": "Alerte",
-    "_setting": "Paramètre",
-    "_login": "Se connecter",
-    "_account" : "Créer un compte",
+    "_list": "Roll",
+    "_map": "Kartenn",
+    "_alert": "Galv-diwall",
+    "_setting": "Arventennoù",
+    "_login": "Kevreañ",
+    "_account" : "Krouiñ ur gont",
     
-    "_listText": "Liste des cartes",
-    "_alertText": "Alerte page",
+    "_listText": "Roll ar c'hartennoù",
+    "_alertText": "Pajenn ar galvoù-diwall",
 
-    "changeLanguage": "Brezhonneg",
+    "changeLanguage": "Français",
   };
 }

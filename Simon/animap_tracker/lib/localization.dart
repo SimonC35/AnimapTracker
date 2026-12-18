@@ -16,7 +16,11 @@ class AppLocalization {
 
   static List<String> languages() => _localizedValues.keys.toList();
 
-  String translation(key) {
+  /// Langue suivante : français -> anglais -> breton -> français.
+  static String next(String lang) =>
+      const {'fr': 'en', 'en': 'bzh', 'bzh': 'fr'}[lang] ?? 'fr';
+
+  String translation(String key) {
     return _localizedValues[lang]![key] ?? key;
   }
 }

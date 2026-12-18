@@ -1,6 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Main Class => global var (lang)
 import 'package:animap_tracker/main.dart';
@@ -8,6 +7,7 @@ import 'package:animap_tracker/account_page.dart';
 
 // For Language Anglais / Français
 import 'package:animap_tracker/localization.dart';
+import 'package:animap_tracker/config.dart';
 
 import 'package:http/http.dart' as http;
 
@@ -24,16 +24,23 @@ class _FirstPageState extends State<FirstPage> {
   bool _isLoading = false;
   String _errorMessage = '';
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
     setState(() {
       _isLoading = true;
       _errorMessage = '';
     });
 
-    final url = Uri.parse("http://172.20.14.7:8000/api/login/");
+    final url = Uri.parse("$apiUrl/api/login/");
     final body = jsonEncode({
-      "email": _emailController.text,           // matts@matts.com   simon@simon.com
-      "password": _passwordController.text,     // matts             felix22
+      "email": _emailController.text,
+      "password": _passwordController.text,
     });
 
     try {
@@ -41,10 +48,9 @@ class _FirstPageState extends State<FirstPage> {
         url,
         headers: {"Content-Type": "application/json"},
         body: body,
-      );
-      print(response.statusCode);
+      ).timeout(const Duration(seconds: 10));
+      if (!mounted) return;
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
         Navigator.push(context,
                   MaterialPageRoute(builder: (context) => MyHomePage()),
                 );
@@ -54,13 +60,16 @@ class _FirstPageState extends State<FirstPage> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = "Erreur de connexion: $e";
       });
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -107,10 +116,13 @@ class _FirstPageState extends State<FirstPage> {
                 ? CircularProgressIndicator()
                 : ElevatedButton(
                   onPressed: () {
-                    Navigator.push(context,
-                      MaterialPageRoute(builder: (context) => MyHomePage()),
-                    );
-                    //_login();
+                    if (demoMode) {
+                      Navigator.push(context,
+                        MaterialPageRoute(builder: (context) => MyHomePage()),
+                      );
+                    } else {
+                      _login();
+                    }
                   },
                   child: Text(
                     AppLocalization(lang: lang).translation("_login"),
@@ -139,15 +151,8 @@ class _FirstPageState extends State<FirstPage> {
     );
   }
   void changeLang() {
-    if (lang == "fr") {
-      setState(() {
-        lang = "bzh";
-      });
-    } else {
-      setState(() {
-        lang = "fr";
-      });
-    }
-    context.read<NavigationProvider>().changeTab(4);
+    setState(() {
+      lang = AppLocalization.next(lang);
+    });
   }
 }

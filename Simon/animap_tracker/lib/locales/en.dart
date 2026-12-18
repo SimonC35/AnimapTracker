@@ -15,6 +15,6 @@ class EnLang {
     "_listText": "Maps lists",
     "_alertText": "Alert page",
 
-    "changeLanguage": "Français",
+    "changeLanguage": "Brezhoneg",
   };
 }
