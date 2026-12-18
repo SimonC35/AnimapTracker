@@ -1,7 +1,7 @@
-# Animap Tracker — Système de suivi GPS d'animaux
+# Animap Tracker : Système de suivi GPS d'animaux
 
-> Projet de fin d'étude — BTS CIEL (Cybersécurité, Informatique et réseaux, ELectronique)
-> Janvier 2025 — Juin 2025
+> Projet de fin d'étude : BTS CIEL (Cybersécurité, Informatique et réseaux, ELectronique)
+> De janvier 2025 à juin 2025
 
 Projet collaboratif de suivi GPS d'animaux en temps réel, développé par 4 étudiants. Le système combine du matériel embarqué (collier GPS), une infrastructure cloud IoT (LoRaWAN / TTN), des backends REST, et plusieurs interfaces utilisateurs (application mobile Flutter et dashboard web Vue.js).
 
@@ -110,11 +110,11 @@ AnimapTracker/
 
 ## Flux de données
 
-1. **Collecte** — Le collier GPS (Heltec CubeCell + Air530Z) lit la position toutes les 5 minutes et encode les données (cardID, latitude, longitude, altitude) en un tableau de 12 octets.
-2. **Transmission** — Les données sont envoyées par radio **LoRaWAN** vers le réseau **The Things Network (TTN)**.
-3. **Réception** — Le client **MQTT** du backend Django est abonné aux topics TTN. Il décode le payload LoRaWAN et stocke le point GPS dans **PostgreSQL + PostGIS**.
-4. **Exposition** — L'**API REST Django** expose les données (filtrage par date, derniers N points, authentification JWT).
-5. **Affichage** — L'app **Flutter** et le dashboard **Vue.js** interrogent l'API pour afficher les positions sur une carte **OpenStreetMap / Leaflet**.
+1. **Collecte** : Le collier GPS (Heltec CubeCell + Air530Z) lit la position toutes les 5 minutes et encode les données (cardID, latitude, longitude, altitude) en un tableau de 12 octets.
+2. **Transmission** : Les données sont envoyées par radio **LoRaWAN** vers le réseau **The Things Network (TTN)**.
+3. **Réception** : Le client **MQTT** du backend Django est abonné aux topics TTN. Il décode le payload LoRaWAN et stocke le point GPS dans **PostgreSQL + PostGIS**.
+4. **Exposition** : L'**API REST Django** expose les données (filtrage par date, derniers N points, authentification JWT).
+5. **Affichage** : L'app **Flutter** et le dashboard **Vue.js** interrogent l'API pour afficher les positions sur une carte **OpenStreetMap / Leaflet**.
 
 ---
 
@@ -328,7 +328,7 @@ Défini dans `Matts/Panimal/Panimal/settings.py` :
 
 ### Centre de la carte par défaut
 
-**Lannion, France** — `48.7324°N, 3.4373°W`
+**Lannion, France** : `48.7324°N, 3.4373°W`
 
 ---
 
