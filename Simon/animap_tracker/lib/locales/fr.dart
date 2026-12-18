@@ -15,6 +15,6 @@ class FrLang {
     "_listText": "Liste des cartes",
     "_alertText": "Alerte page",
 
-    "changeLanguage": "Anglais",
+    "changeLanguage": "English",
   };
 }

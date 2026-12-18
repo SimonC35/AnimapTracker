@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 // Main Class => global var (lang)
@@ -52,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
 
             ElevatedButton(
               onPressed: () {
-                print("Connexion...");
+                debugPrint("Connexion...");
               },
               child: Text(
                     AppLocalization(lang: lang).translation("_login"),
@@ -81,15 +81,9 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
   void changeLang() {
-    if (lang == "fr") {
-      setState(() {
-        lang = "en";
-      });
-    } else {
-      setState(() {
-        lang = "fr";
-      });
-    }
+    setState(() {
+      lang = AppLocalization.next(lang);
+    });
     context.read<NavigationProvider>().changeTab(4);
   }
 }
