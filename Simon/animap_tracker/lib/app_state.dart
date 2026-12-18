@@ -32,6 +32,17 @@ class AppState extends ChangeNotifier {
   List<Position> positionsOf(int animalId) =>
       List.unmodifiable(_data?.positions[animalId] ?? const []);
 
+  int? _selectedId;
+
+  /// Animal affiché sur la carte, ou null pour les montrer tous.
+  Animal? get selectedAnimal =>
+      animals.where((a) => a.id == _selectedId).firstOrNull;
+
+  void selectAnimal(int? id) {
+    _selectedId = id;
+    _notify();
+  }
+
   Future<void> loadLang() async {
     final saved = await _repository.loadLang();
     if (AppLocalization.languages().contains(saved)) _lang = saved!;

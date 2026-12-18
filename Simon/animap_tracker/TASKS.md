@@ -46,13 +46,13 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 2 : carte
 
-- [ ] Remplacer la WebView par `flutter_map`. La zone et le choix d'animal sont plus simples à faire, et l'app ne dépend plus de scripts chargés depuis Internet.
-- [ ] Identifier l'app auprès d'OpenStreetMap et afficher l'attribution obligatoire.
-- [ ] Sélecteur pour passer d'un animal à l'autre, ou tous les afficher.
-- [ ] Trajet de l'animal choisi, avec sa période (1 h, 6 h, 24 h) à la place du nombre de points.
-- [ ] Appui sur un point : date, heure et coordonnées.
-- [ ] Affichage du cercle de la zone.
-- [ ] Message clair sans connexion Internet.
+- [x] Remplacer la WebView par `flutter_map`. La zone et le choix d'animal sont plus simples à faire, et l'app ne dépend plus de scripts chargés depuis Internet.
+- [x] Identifier l'app auprès d'OpenStreetMap et afficher l'attribution obligatoire.
+- [x] Sélecteur pour passer d'un animal à l'autre, ou tous les afficher.
+- [x] Trajet de l'animal choisi, avec sa période (1 h, 6 h, 24 h) à la place du nombre de points.
+- [x] Appui sur un point : date, heure et coordonnées.
+- [x] Affichage du cercle de la zone.
+- [x] Message clair sans connexion Internet.
 
 **Terminé quand** : on change d'animal et la carte suit, avec son trajet et sa zone.
 

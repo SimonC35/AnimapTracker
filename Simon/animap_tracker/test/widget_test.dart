@@ -1,55 +1,21 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'package:animap_tracker/account_page.dart';
 import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/config.dart';
 import 'package:animap_tracker/localization.dart';
 import 'package:animap_tracker/main.dart';
+import 'package:animap_tracker/map_page.dart';
 import 'package:animap_tracker/repository.dart';
 
-String? loadedHtml;
-String? loadedBaseUrl;
-
-class FakeWebViewPlatform extends WebViewPlatform {
-  @override
-  PlatformWebViewController createPlatformWebViewController(
-    PlatformWebViewControllerCreationParams params,
-  ) => FakeController(params);
-
-  @override
-  PlatformWebViewWidget createPlatformWebViewWidget(
-    PlatformWebViewWidgetCreationParams params,
-  ) => FakeWebViewWidget(params);
-}
-
-class FakeController extends PlatformWebViewController {
-  FakeController(super.params) : super.implementation();
-
-  @override
-  Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
-
-  @override
-  Future<void> loadHtmlString(String html, {String? baseUrl}) async {
-    loadedHtml = html;
-    loadedBaseUrl = baseUrl;
-  }
-}
-
-class FakeWebViewWidget extends PlatformWebViewWidget {
-  FakeWebViewWidget(super.params) : super.implementation();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox();
-}
+import 'fake_tiles.dart';
 
 Widget app() => MultiProvider(
   providers: [
@@ -63,10 +29,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     apiUrl = 'http://serveur.test:8000';
-    loadedHtml = null;
-    loadedBaseUrl = null;
-    rootBundle.clear(); // sinon map.html reste en cache d'un test à l'autre
-    WebViewPlatform.instance = FakeWebViewPlatform();
+    MapPage.tileProvider = FakeTiles.new;
   });
 
   Future<void> fillFields(WidgetTester tester) async {
@@ -108,15 +71,11 @@ void main() {
     expect(find.byType(MyHomePage), findsNothing);
   });
 
-  testWidgets("une connexion acceptée ouvre l'app et la carte", (tester) async {
+  testWidgets("une connexion acceptée ouvre l'app", (tester) async {
     await tester.pumpWidget(app());
     await submit(tester, 'Se connecter', 200);
 
     expect(find.byType(MyHomePage), findsOneWidget);
-    expect(loadedHtml, contains('$apiUrl/api/gps-data/last/'));
-    expect(loadedHtml, isNot(contains('__API_URL__')));
-    expect(loadedHtml, contains('const demoPoints = null;'));
-    expect(loadedBaseUrl, '$apiUrl/');
   });
 
   testWidgets("un compte créé (201) ouvre l'app", (tester) async {
@@ -129,7 +88,7 @@ void main() {
     expect(find.byType(MyHomePage), findsOneWidget);
   });
 
-  testWidgets('en démo, la connexion ouvre la carte avec des points simulés', (
+  testWidgets("en démo, la connexion ouvre l'app", (
     tester,
   ) async {
     apiUrl = '';
@@ -139,8 +98,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MyHomePage), findsOneWidget);
-    expect(loadedHtml, contains('const demoPoints = [{"date":'));
-    expect(loadedHtml, isNot(contains('__DEMO_POINTS__')));
   });
 
   testWidgets("en démo, la création de compte ouvre l'app", (tester) async {
@@ -260,7 +217,8 @@ void main() {
       '_user', '_mail', '_pass', '_home', '_list', '_map', '_alert',
       '_setting', '_login', '_account', '_listText', '_alertText',
       'changeLanguage', '_logout', '_errorEmpty', '_errorLogin',
-      '_errorRegister', '_errorNetwork',
+      '_errorRegister', '_errorNetwork', '_all', '_noPosition',
+      '_mapError', '_positionsError', '_retry', '_recenter', '_close',
     ];
     for (final l in AppLocalization.languages()) {
       for (final key in keys) {

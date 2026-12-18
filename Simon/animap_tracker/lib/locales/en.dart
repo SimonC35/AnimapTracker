@@ -21,6 +21,14 @@ class EnLang {
     "_errorRegister": "Could not create the account: check the fields or use another e-mail.",
     "_errorNetwork": "Server unreachable: check your connection.",
 
+    "_all": "All",
+    "_noPosition": "No position yet.",
+    "_mapError": "Incomplete map: check your Internet connection.",
+    "_positionsError": "Positions not updated: server unreachable.",
+    "_retry": "Retry",
+    "_recenter": "Recentre",
+    "_close": "Close",
+
     "changeLanguage": "Brezhoneg",
   };
 }

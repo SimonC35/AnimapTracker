@@ -49,14 +49,6 @@ class Position {
       lon: (coordinates[0] as num).toDouble(),
     );
   }
-
-  Map<String, dynamic> toApi() => {
-    'date': date.toIso8601String(),
-    'location': {
-      'type': 'Point',
-      'coordinates': [lon, lat],
-    },
-  };
 }
 
 /// Zone autorisée d'un animal : un centre et un rayon en mètres.

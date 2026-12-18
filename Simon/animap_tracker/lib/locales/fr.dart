@@ -21,6 +21,14 @@ class FrLang {
     "_errorRegister": "Création du compte impossible : vérifiez les champs ou utilisez un autre e-mail.",
     "_errorNetwork": "Serveur injoignable : vérifiez votre connexion.",
 
+    "_all": "Tous",
+    "_noPosition": "Aucune position pour le moment.",
+    "_mapError": "Fond de carte incomplet : vérifiez votre connexion Internet.",
+    "_positionsError": "Positions non mises à jour : serveur injoignable.",
+    "_retry": "Réessayer",
+    "_recenter": "Recentrer",
+    "_close": "Fermer",
+
     "changeLanguage": "English",
   };
 }

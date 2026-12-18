@@ -54,13 +54,12 @@ lib/
 ├── first_page.dart    # Connexion
 ├── account_page.dart  # Création de compte
 ├── home.dart          # Accueil
-├── map_page.dart      # Carte (WebView)
+├── map_page.dart      # Carte (flutter_map)
 ├── list_page.dart     # Liste (à développer)
 ├── alert_page.dart    # Alertes (à développer)
 ├── settings_page.dart # Onglet Paramètres (langue et déconnexion)
 ├── localization.dart  # Gestion des langues
 └── locales/           # Traductions (FR, EN, breton)
-assets/html/map.html   # Carte Leaflet
 ```
 
 ## Mode démonstration
@@ -69,7 +68,7 @@ Sans `API_URL`, l'application fonctionne sans serveur :
 
 - la connexion et la création de compte acceptent n'importe quelle saisie non vide ; le nom et l'e-mail sont gardés sur le téléphone, jamais le mot de passe ;
 - un chien, un chat et un lapin se déplacent près de Lannion : 24 heures d'historique (un point toutes les 5 minutes), puis une nouvelle position toutes les 10 secondes ;
-- la carte n'affiche que le chien pour l'instant, sans le direct.
+- la carte montre les animaux en direct, leur zone et leur trajet sur 1, 6 ou 24 heures.
 
 Une connexion Internet reste nécessaire pour le fond de carte.
 
@@ -86,4 +85,4 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 | `provider` | Gestion d'état |
 | `shared_preferences` | Sauvegarde sur le téléphone |
 | `http` | Requêtes vers l'API Django |
-| `webview_flutter` | Affichage de la carte Leaflet (`assets/html/map.html`) |
+| `flutter_map`, `latlong2` | Carte OpenStreetMap |
