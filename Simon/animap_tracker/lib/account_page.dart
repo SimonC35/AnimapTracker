@@ -1,11 +1,12 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Main Class => global var (lang)
 import 'package:animap_tracker/main.dart';
 
 // For Language Anglais / Français
 import 'package:animap_tracker/localization.dart';
+import 'package:animap_tracker/config.dart';
 
 import 'package:http/http.dart' as http;
 
@@ -23,17 +24,25 @@ class _AccountPageState extends State<AccountPage> {
   bool _isLoading = false;
   String _errorMessage = '';
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _register() async {
     setState(() {
       _isLoading = true;
       _errorMessage = '';
     });
 
-    final url = Uri.parse("http://172.20.14.7:8000/api/register/");
+    final url = Uri.parse("$apiUrl/api/register/");
     final body = jsonEncode({
       "name": _nameController.text,
-      "email": _emailController.text,           // matts@matts.com   simon@simon.com
-      "password": _passwordController.text,     // matts             felix22
+      "email": _emailController.text,
+      "password": _passwordController.text,
     });
 
     try {
@@ -41,26 +50,28 @@ class _AccountPageState extends State<AccountPage> {
         url,
         headers: {"Content-Type": "application/json"},
         body: body,
-      );
-      print(response.statusCode);
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+      ).timeout(const Duration(seconds: 10));
+      if (!mounted) return;
+      if (response.statusCode == 201) {
         Navigator.push(context,
                   MaterialPageRoute(builder: (context) => MyHomePage()),
                 );
       } else {
         setState(() {
-          _errorMessage = "Identifiants incorrects.";
+          _errorMessage = "Création du compte impossible : vérifiez les champs ou utilisez un autre e-mail.";
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = "Erreur de connexion: $e";
       });
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -113,10 +124,12 @@ class _AccountPageState extends State<AccountPage> {
 
             SizedBox(height: 20),
 
+            if (_errorMessage.isNotEmpty)
+              Text(_errorMessage, style: TextStyle(color: Colors.red)),
+            SizedBox(height: 10),
+
             ElevatedButton(
-              onPressed: () {
-                _register();
-              },
+              onPressed: _isLoading ? null : _register,
               child: Text(
                 AppLocalization(lang: lang).translation("_account"),
             )),
