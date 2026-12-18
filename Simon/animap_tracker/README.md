@@ -52,7 +52,7 @@ lib/
 ├── map_page.dart      # Carte (WebView)
 ├── list_page.dart     # Liste (à développer)
 ├── alert_page.dart    # Alertes (à développer)
-├── login_page.dart    # Onglet Paramètres (choix de la langue)
+├── settings_page.dart # Onglet Paramètres (langue et déconnexion)
 ├── localization.dart  # Gestion des langues
 └── locales/           # Traductions (FR, EN, breton)
 assets/html/map.html   # Carte Leaflet
@@ -62,7 +62,7 @@ assets/html/map.html   # Carte Leaflet
 
 Sans `API_URL`, l'application fonctionne sans serveur :
 
-- la connexion et la création de compte acceptent n'importe quelle saisie, rien n'est enregistré ;
+- la connexion et la création de compte acceptent n'importe quelle saisie non vide, rien n'est enregistré ;
 - la carte affiche 24 heures de positions simulées d'un animal près de Lannion (288 points, un toutes les 5 minutes).
 
 Une connexion Internet reste nécessaire pour le fond de carte.

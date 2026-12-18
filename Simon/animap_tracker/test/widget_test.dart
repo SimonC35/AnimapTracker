@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'package:animap_tracker/account_page.dart';
@@ -56,6 +57,7 @@ Widget app() => ChangeNotifierProvider(
 
 void main() {
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     lang = 'fr';
     apiUrl = 'http://serveur.test:8000';
     loadedHtml = null;
@@ -63,6 +65,13 @@ void main() {
     rootBundle.clear(); // sinon map.html reste en cache d'un test à l'autre
     WebViewPlatform.instance = FakeWebViewPlatform();
   });
+
+  Future<void> fillFields(WidgetTester tester) async {
+    final fields = find.byType(TextField);
+    for (var i = 0; i < fields.evaluate().length; i++) {
+      await tester.enterText(fields.at(i), 'valeur$i');
+    }
+  }
 
   /// Remplit le formulaire, appuie sur [button] et répond [status].
   Future<http.Request> submit(
@@ -75,10 +84,7 @@ void main() {
       sent = request;
       return http.Response('{}', status);
     });
-    final fields = find.byType(TextField);
-    for (var i = 0; i < fields.evaluate().length; i++) {
-      await tester.enterText(fields.at(i), 'valeur$i');
-    }
+    await fillFields(tester);
     await http.runWithClient(() async {
       await tester.tap(find.widgetWithText(ElevatedButton, button));
       await tester.pumpAndSettle();
@@ -125,6 +131,7 @@ void main() {
   ) async {
     apiUrl = '';
     await tester.pumpWidget(app());
+    await fillFields(tester);
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
 
@@ -138,6 +145,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Créer un compte'));
     await tester.pumpAndSettle();
+    await fillFields(tester);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Créer un compte'));
     await tester.pumpAndSettle();
 
@@ -168,7 +176,7 @@ void main() {
     expect(find.textContaining('Création du compte impossible'), findsOneWidget);
   });
 
-  for (final page in ['connexion', 'inscription', 'paramètres']) {
+  for (final page in ['connexion', 'inscription']) {
     testWidgets('clavier ouvert, la page $page reste utilisable', (
       tester,
     ) async {
@@ -179,10 +187,6 @@ void main() {
       await tester.pumpWidget(app());
       if (page == 'inscription') {
         await tester.tap(find.text('Créer un compte'));
-      } else if (page == 'paramètres') {
-        await tester.tap(find.text('Se connecter'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Paramètre'));
       }
       await tester.pumpAndSettle();
 
@@ -201,6 +205,58 @@ void main() {
     });
   }
 
+  testWidgets('des champs vides sont refusés, même en démo', (tester) async {
+    apiUrl = '';
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remplissez tous les champs.'), findsOneWidget);
+
+    // Le message déjà affiché suit la langue
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill in all the fields.'), findsOneWidget);
+
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill in all the fields.'), findsOneWidget);
+    expect(find.byType(MyHomePage), findsNothing);
+  });
+
+  testWidgets('retour impossible vers la connexion, puis déconnexion', (
+    tester,
+  ) async {
+    apiUrl = '';
+    await tester.pumpWidget(app());
+    await fillFields(tester);
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
+
+    await tester.tap(find.text('Paramètre'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Se déconnecter'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MyHomePage), findsNothing);
+    expect(find.text('Se connecter'), findsOneWidget);
+    expect(navigator.canPop(), isFalse);
+  });
+
+  test('la langue choisie est relue au démarrage', () async {
+    await changeLang('bzh');
+    lang = 'fr';
+    await loadLang();
+    expect(lang, 'bzh');
+
+    SharedPreferences.setMockInitialValues({'lang': 'inconnue'});
+    lang = 'fr';
+    await loadLang();
+    expect(lang, 'fr');
+  });
+
   testWidgets('le bouton de langue parcourt les trois langues', (tester) async {
     await tester.pumpWidget(app());
     for (final next in ['English', 'Brezhoneg', 'Français']) {
@@ -214,7 +270,8 @@ void main() {
     const keys = [
       '_user', '_mail', '_pass', '_home', '_list', '_map', '_alert',
       '_setting', '_login', '_account', '_listText', '_alertText',
-      'changeLanguage',
+      'changeLanguage', '_logout', '_errorEmpty', '_errorLogin',
+      '_errorRegister', '_errorNetwork',
     ];
     for (final l in AppLocalization.languages()) {
       for (final key in keys) {

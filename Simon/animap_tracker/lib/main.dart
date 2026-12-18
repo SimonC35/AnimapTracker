@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Other file .dart
 import 'package:animap_tracker/home.dart';
 import 'package:animap_tracker/list_page.dart';
 import 'package:animap_tracker/map_page.dart';
 import 'package:animap_tracker/alert_page.dart';
-import 'package:animap_tracker/login_page.dart';
+import 'package:animap_tracker/settings_page.dart';
 import 'package:animap_tracker/first_page.dart';
 
 // For Language Anglais / Français
@@ -15,8 +16,24 @@ import 'package:animap_tracker/localization.dart';
 // Global language variable
 String lang = "fr";
 
+/// Relit la langue enregistrée sur le téléphone.
+Future<void> loadLang() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString('lang');
+  if (AppLocalization.languages().contains(saved)) lang = saved!;
+}
+
+/// Change la langue et l'enregistre pour le prochain démarrage.
+Future<void> changeLang(String newLang) async {
+  lang = newLang;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('lang', newLang);
+}
+
 // Initialisation du Provider
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadLang();
   runApp(
     ChangeNotifierProvider(
       create: (context) => NavigationProvider(),
@@ -54,7 +71,7 @@ class MyApp extends StatelessWidget {
         '/ListPage': (context) => ListPage(lang),
         '/MapPage': (context) => MapPage(),
         '/AlertPage': (context) => AlertPage(lang),
-        '/LoginPage': (context) => LoginPage(),
+        '/SettingsPage': (context) => SettingsPage(),
       },
     );
   }
@@ -75,7 +92,7 @@ class MyHomePage extends StatelessWidget {
           ListPage(lang), 
           MapPage(), 
           AlertPage(lang), 
-          LoginPage()
+          SettingsPage()
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(

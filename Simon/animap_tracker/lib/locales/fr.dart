@@ -15,6 +15,12 @@ class FrLang {
     "_listText": "Liste des cartes",
     "_alertText": "Alerte page",
 
+    "_logout": "Se déconnecter",
+    "_errorEmpty": "Remplissez tous les champs.",
+    "_errorLogin": "Identifiants incorrects.",
+    "_errorRegister": "Création du compte impossible : vérifiez les champs ou utilisez un autre e-mail.",
+    "_errorNetwork": "Serveur injoignable : vérifiez votre connexion.",
+
     "changeLanguage": "English",
   };
 }

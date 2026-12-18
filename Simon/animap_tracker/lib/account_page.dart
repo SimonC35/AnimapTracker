@@ -22,7 +22,7 @@ class _AccountPageState extends State<AccountPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
-  String _errorMessage = '';
+  String _errorMessage = ''; // clé de traduction
 
   @override
   void dispose() {
@@ -32,11 +32,26 @@ class _AccountPageState extends State<AccountPage> {
     super.dispose();
   }
 
+  // Retire la page de connexion : le bouton retour n'y ramène plus
+  void _openApp() {
+    Navigator.pushAndRemoveUntil(context,
+      MaterialPageRoute(builder: (context) => MyHomePage()),
+      (route) => false,
+    );
+  }
+
   Future<void> _register() async {
+    if (_nameController.text.trim().isEmpty ||
+        _emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty) {
+      setState(() {
+        _errorMessage = "_errorEmpty";
+      });
+      return;
+    }
+
     if (demoMode) {
-      Navigator.push(context,
-                MaterialPageRoute(builder: (context) => MyHomePage()),
-              );
+      _openApp();
       return;
     }
 
@@ -60,18 +75,16 @@ class _AccountPageState extends State<AccountPage> {
       ).timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (response.statusCode == 201) {
-        Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => MyHomePage()),
-                );
+        _openApp();
       } else {
         setState(() {
-          _errorMessage = "Création du compte impossible : vérifiez les champs ou utilisez un autre e-mail.";
+          _errorMessage = "_errorRegister";
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Erreur de connexion: $e";
+        _errorMessage = "_errorNetwork";
       });
     } finally {
       if (mounted) {
@@ -104,7 +117,7 @@ class _AccountPageState extends State<AccountPage> {
                 decoration: InputDecoration(
                   labelText: AppLocalization(lang: lang).translation("_user"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.mail, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
                 ),
               ),
 
@@ -112,10 +125,11 @@ class _AccountPageState extends State<AccountPage> {
 
               TextField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: AppLocalization(lang: lang).translation("_mail"),
                   border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                  suffixIcon: Icon(Icons.mail, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
                 ),
               ),
 
@@ -134,7 +148,10 @@ class _AccountPageState extends State<AccountPage> {
               SizedBox(height: 20),
 
               if (_errorMessage.isNotEmpty)
-                Text(_errorMessage, style: TextStyle(color: Colors.red)),
+                Text(
+                  AppLocalization(lang: lang).translation(_errorMessage),
+                  style: TextStyle(color: Colors.red),
+                ),
               SizedBox(height: 10),
 
               ElevatedButton(

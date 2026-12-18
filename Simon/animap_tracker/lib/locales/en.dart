@@ -15,6 +15,12 @@ class EnLang {
     "_listText": "Maps lists",
     "_alertText": "Alert page",
 
+    "_logout": "Log out",
+    "_errorEmpty": "Fill in all the fields.",
+    "_errorLogin": "Incorrect username or password.",
+    "_errorRegister": "Could not create the account: check the fields or use another e-mail.",
+    "_errorNetwork": "Server unreachable: check your connection.",
+
     "changeLanguage": "Brezhoneg",
   };
 }

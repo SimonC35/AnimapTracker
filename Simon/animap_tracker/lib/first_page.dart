@@ -22,7 +22,7 @@ class _FirstPageState extends State<FirstPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
-  String _errorMessage = '';
+  String _errorMessage = ''; // clé de traduction
 
   @override
   void dispose() {
@@ -31,7 +31,27 @@ class _FirstPageState extends State<FirstPage> {
     super.dispose();
   }
 
+  // Retire la page de connexion : le bouton retour n'y ramène plus
+  void _openApp() {
+    Navigator.pushAndRemoveUntil(context,
+      MaterialPageRoute(builder: (context) => MyHomePage()),
+      (route) => false,
+    );
+  }
+
   Future<void> _login() async {
+    if (_emailController.text.trim().isEmpty || _passwordController.text.isEmpty) {
+      setState(() {
+        _errorMessage = "_errorEmpty";
+      });
+      return;
+    }
+
+    if (demoMode) {
+      _openApp();
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -51,18 +71,16 @@ class _FirstPageState extends State<FirstPage> {
       ).timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (response.statusCode == 200) {
-        Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => MyHomePage()),
-                );
+        _openApp();
       } else {
         setState(() {
-          _errorMessage = "Identifiants incorrects.";
+          _errorMessage = "_errorLogin";
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = "Erreur de connexion: $e";
+        _errorMessage = "_errorNetwork";
       });
     } finally {
       if (mounted) {
@@ -112,20 +130,15 @@ class _FirstPageState extends State<FirstPage> {
 
               SizedBox(height: 20),
               if (_errorMessage.isNotEmpty)
-                Text(_errorMessage, style: TextStyle(color: Colors.red)),
+                Text(
+                  AppLocalization(lang: lang).translation(_errorMessage),
+                  style: TextStyle(color: Colors.red),
+                ),
               SizedBox(height: 10),
               _isLoading
                   ? CircularProgressIndicator()
                   : ElevatedButton(
-                    onPressed: () {
-                      if (demoMode) {
-                        Navigator.push(context,
-                          MaterialPageRoute(builder: (context) => MyHomePage()),
-                        );
-                      } else {
-                        _login();
-                      }
-                    },
+                    onPressed: _login,
                     child: Text(
                       AppLocalization(lang: lang).translation("_login"),
                     )),
@@ -143,7 +156,9 @@ class _FirstPageState extends State<FirstPage> {
                   AppLocalization(lang: lang).translation("_account"),
               )),
               ElevatedButton(
-                onPressed: changeLang,
+                onPressed: () => setState(() {
+                  changeLang(AppLocalization.next(lang));
+                }),
                 child: Text(
                   AppLocalization(lang: lang).translation("changeLanguage"),
               )),
@@ -152,10 +167,5 @@ class _FirstPageState extends State<FirstPage> {
         ),
       ),
     );
-  }
-  void changeLang() {
-    setState(() {
-      lang = AppLocalization.next(lang);
-    });
   }
 }
