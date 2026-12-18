@@ -1,2 +1,0 @@
-/home/felix/Bureau/Info/Projet_2024/Simon/animap_tracker/android/app/.cxx/Debug/2u6m3o1o/armeabi-v7a/CMakeFiles/edit_cache.dir
-/home/felix/Bureau/Info/Projet_2024/Simon/animap_tracker/android/app/.cxx/Debug/2u6m3o1o/armeabi-v7a/CMakeFiles/rebuild_cache.dir
