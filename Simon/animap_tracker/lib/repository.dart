@@ -22,13 +22,15 @@ class AppData {
     required this.animals,
     required this.zones,
     required this.alerts,
+    required this.outside,
     required this.positions,
   });
 
   Account? account;
   List<Animal> animals;
   Map<int, Zone> zones; // par identifiant d'animal
-  List<Alert> alerts;
+  List<Alert> alerts; // la plus récente à la fin
+  Set<int> outside; // animaux actuellement sortis de leur zone
   Map<int, List<Position>> positions; // par animal, la plus récente à la fin
 }
 
@@ -104,6 +106,7 @@ abstract class _LocalStorage implements Repository {
         (json) => [for (final a in json as List) Alert.fromJson(a)],
         [],
       ),
+      outside: read('outside', (json) => {...(json as List).cast<int>()}, {}),
       positions: read(
         'positions',
         (json) => {
@@ -127,6 +130,7 @@ abstract class _LocalStorage implements Repository {
         for (final e in data.zones.entries) '${e.key}': e.value,
       }),
       'alerts': jsonEncode(data.alerts),
+      'outside': jsonEncode([...data.outside]),
       'positions': jsonEncode({
         for (final e in data.positions.entries) '${e.key}': e.value,
       }),
@@ -155,19 +159,6 @@ class DemoRepository extends _LocalStorage {
   Map<int, Zone> get defaultZones => demoZones;
   @override
   Duration get refreshInterval => const Duration(seconds: 10);
-
-  @override
-  Future<AppData> load() async {
-    final data = await super.load();
-    for (final animal in data.animals) {
-      final known = data.positions[animal.id] ?? [];
-      data.positions[animal.id] = [
-        ...known,
-        ...await newPositions(animal, known),
-      ];
-    }
-    return data;
-  }
 
   @override
   Future<void> login(String email, String password) async {}

@@ -12,7 +12,6 @@ class BzhLang {
     "_login": "Kevreañ",
     "_account" : "Krouiñ ur gont",
     
-    "_alertText": "Pajenn ar galvoù-diwall",
 
     "_logout": "Digevreañ",
     "_errorEmpty": "Leugnit an holl vaeziennoù.",
@@ -47,6 +46,19 @@ class BzhLang {
     "_cat": "Kazh",
     "_rabbit": "Konikl",
     "_other": "All",
+
+    "_alerts": "Galvoù-diwall",
+    "_alertExit": "a zo aet er-maez eus e dakad",
+    "_alertEntry": "a zo distroet en e dakad",
+    "_openMap": "Stokit evit gwelet war ar gartenn.",
+    "_unread": "Anlennet",
+    "_markRead": "Merkañ pep tra evel lennet",
+    "_deleteAll": "Dilemel pep tra",
+    "_deleteAlerts": "Dilemel ar galvoù-diwall diskouezet?",
+    "_noAlert": "Galv-diwall ebet.",
+    "_zone": "Takad",
+    "_zoneHelp": "Stokit ouzh ar gartenn evit lakaat ar c'hreiz, ha reizhit ar skin goude.",
+    "_radius": "Skin",
 
     "changeLanguage": "Français",
   };

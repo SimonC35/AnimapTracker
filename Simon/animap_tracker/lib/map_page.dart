@@ -7,17 +7,15 @@ import 'package:provider/provider.dart';
 
 import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/models.dart';
+import 'package:animap_tracker/osm.dart';
 import 'package:animap_tracker/theme.dart';
 import 'package:animap_tracker/widgets.dart';
+import 'package:animap_tracker/zone_page.dart';
 
 LatLng _latLng(Position p) => LatLng(p.lat, p.lon);
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
-
-  /// Remplace le téléchargement du fond de carte dans les tests.
-  @visibleForTesting
-  static TileProvider Function()? tileProvider;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -26,7 +24,7 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final _controller = MapController();
   final _resetTiles = StreamController<void>.broadcast();
-  final _tileProvider = MapPage.tileProvider?.call() ?? NetworkTileProvider();
+  final _tileProvider = osmTileProvider();
 
   int _hours = 1;
   Position? _tapped;
@@ -120,12 +118,21 @@ class _MapPageState extends State<MapPage> {
       for (final p in last.values) _latLng(p),
     ];
 
-    final framing = (selected?.id, _hours, points.isEmpty);
+    final framing = (
+      selected?.id,
+      _hours,
+      points.isEmpty,
+      state.focusCount,
+    );
     if (framing != _framed) {
       _framed = framing;
-      _tapped = null;
+      final focus = state.focus;
+      _tapped = focus;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _frame(points, zones.values);
+        if (!mounted) return;
+        focus == null
+            ? _frame(points, zones.values)
+            : _controller.move(_latLng(focus), 17);
       });
     }
 
@@ -154,6 +161,16 @@ class _MapPageState extends State<MapPage> {
                         tooltip: context.tr('_recenter'),
                         onPressed: () => _frame(points, zones.values),
                         child: const Icon(Icons.center_focus_strong),
+                      ),
+                    ),
+                  if (selected != null)
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: FilledButton.icon(
+                        onPressed: () => ZonePage.open(context, selected),
+                        icon: const Icon(Icons.adjust),
+                        label: Text(context.tr('_zone')),
                       ),
                     ),
                   if (_tapped case final position?)
@@ -224,19 +241,14 @@ class _MapPageState extends State<MapPage> {
         initialCenter: const LatLng(46.5, 2.5), // France entière
         initialZoom: 5,
         maxZoom: 19,
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-        ),
+        interactionOptions: mapInteraction,
         onTap: (_, target) => _onTap(target, track),
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'animap_tracker', // exigé par OpenStreetMap
-          tileProvider: _tileProvider,
+        osmTiles(
+          _tileProvider,
           reset: _resetTiles.stream,
-          evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
-          errorTileCallback: (_, _, _) => _onTileError(),
+          onError: _onTileError,
         ),
         CircleLayer(
           circles: [
@@ -267,10 +279,19 @@ class _MapPageState extends State<MapPage> {
               for (final p in track)
                 CircleMarker(
                   point: _latLng(p),
-                  radius: identical(p, _tapped) ? 8 : 4,
+                  radius: 4,
                   color: Colors.white,
                   borderColor: animalColor(selected.id),
                   borderStrokeWidth: 2,
+                ),
+              // Point choisi, ou lieu d'une alerte hors de la période affichée
+              if (_tapped case final p?)
+                CircleMarker(
+                  point: _latLng(p),
+                  radius: 9,
+                  color: animalColor(selected.id),
+                  borderColor: Colors.white,
+                  borderStrokeWidth: 3,
                 ),
             ],
           ),
@@ -285,54 +306,15 @@ class _MapPageState extends State<MapPage> {
                   onTap: () => selected == null
                       ? state.selectAnimal(animal.id)
                       : setState(() => _tapped = position),
-                  child: _AnimalMarker(animal),
+                  child: AnimalMarker(animal),
                 ),
               ),
           ],
         ),
-        const Align(
-          alignment: Alignment.bottomRight,
-          child: ColoredBox(
-            color: Color(0xCCFFFFFF),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(fontSize: 11, color: Colors.black87),
-              ),
-            ),
-          ),
-        ),
+        const OsmAttribution(),
       ],
     );
   }
-}
-
-class _AnimalMarker extends StatelessWidget {
-  const _AnimalMarker(this.animal);
-
-  final Animal animal;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: animal.name,
-    button: true,
-    child: Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: animalColor(animal.id), width: 3),
-      ),
-      child: ExcludeSemantics(
-        child: Text(
-          speciesEmoji(animal.species),
-          style: const TextStyle(fontSize: 20),
-          textScaler: TextScaler.noScaling,
-        ),
-      ),
-    ),
-  );
 }
 
 /// Bandeau d'information au-dessus de la carte.

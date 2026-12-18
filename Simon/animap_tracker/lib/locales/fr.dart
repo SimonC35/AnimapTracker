@@ -12,7 +12,6 @@ class FrLang {
     "_login": "Se connecter",
     "_account" : "Créer un compte",
     
-    "_alertText": "Alerte page",
 
     "_logout": "Se déconnecter",
     "_errorEmpty": "Remplissez tous les champs.",
@@ -47,6 +46,19 @@ class FrLang {
     "_cat": "Chat",
     "_rabbit": "Lapin",
     "_other": "Autre",
+
+    "_alerts": "Alertes",
+    "_alertExit": "est sorti de sa zone",
+    "_alertEntry": "est revenu dans sa zone",
+    "_openMap": "Touchez pour voir sur la carte.",
+    "_unread": "Non lue",
+    "_markRead": "Tout marquer comme lu",
+    "_deleteAll": "Tout supprimer",
+    "_deleteAlerts": "Supprimer les alertes affichées ?",
+    "_noAlert": "Aucune alerte.",
+    "_zone": "Zone",
+    "_zoneHelp": "Touchez la carte pour placer le centre, puis réglez le rayon.",
+    "_radius": "Rayon",
 
     "changeLanguage": "English",
   };

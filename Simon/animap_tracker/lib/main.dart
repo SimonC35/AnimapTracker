@@ -10,18 +10,29 @@ import 'package:animap_tracker/settings_page.dart';
 import 'package:animap_tracker/first_page.dart';
 
 import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/notifications.dart';
 import 'package:animap_tracker/repository.dart';
 import 'package:animap_tracker/theme.dart';
 
 // Initialisation du Provider
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final state = AppState(Repository());
+  final notifications = AndroidNotifications();
+  final state = AppState(Repository(), notifications: notifications);
+  final navigation = NavigationProvider();
   await state.loadLang();
+  try {
+    await notifications.init((alertId) {
+      state.openAlert(alertId);
+      navigation.changeTab(2);
+    });
+  } catch (e) {
+    debugPrint('Notifications indisponibles : $e');
+  }
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => NavigationProvider()),
+        ChangeNotifierProvider(create: (context) => navigation),
         ChangeNotifierProvider(create: (context) => state),
       ],
       child: MyApp(),
@@ -67,6 +78,7 @@ class MyHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int currentIndex = context.watch<NavigationProvider>().currentIndex;
+    int unread = context.select<AppState, int>((state) => state.unreadAlerts);
 
     return Scaffold(
       body: IndexedStack(
@@ -95,7 +107,11 @@ class MyHomePage extends StatelessWidget {
             label: context.tr("_map"),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications, size: 35),
+            icon: Badge.count(
+              count: unread,
+              isLabelVisible: unread > 0,
+              child: Icon(Icons.notifications, size: 35),
+            ),
             label: context.tr("_alert"),
           ),
           BottomNavigationBarItem(

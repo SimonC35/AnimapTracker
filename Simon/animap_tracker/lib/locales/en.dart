@@ -12,7 +12,6 @@ class EnLang {
     "_login": "Login",
     "_account" : "Create account",
 
-    "_alertText": "Alert page",
 
     "_logout": "Log out",
     "_errorEmpty": "Fill in all the fields.",
@@ -47,6 +46,19 @@ class EnLang {
     "_cat": "Cat",
     "_rabbit": "Rabbit",
     "_other": "Other",
+
+    "_alerts": "Alerts",
+    "_alertExit": "left its zone",
+    "_alertEntry": "is back in its zone",
+    "_openMap": "Tap to see it on the map.",
+    "_unread": "Unread",
+    "_markRead": "Mark all as read",
+    "_deleteAll": "Delete all",
+    "_deleteAlerts": "Delete the alerts shown?",
+    "_noAlert": "No alert.",
+    "_zone": "Zone",
+    "_zoneHelp": "Tap the map to place the centre, then set the radius.",
+    "_radius": "Radius",
 
     "changeLanguage": "Brezhoneg",
   };

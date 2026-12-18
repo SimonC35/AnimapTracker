@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/map_page.dart';
+import 'package:animap_tracker/osm.dart';
 import 'package:animap_tracker/repository.dart';
 import 'package:animap_tracker/theme.dart';
 
@@ -19,7 +20,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FakeTiles.broken = false;
-    MapPage.tileProvider = FakeTiles.new;
+    testTileProvider = FakeTiles.new;
     state = AppState(DemoRepository(random: Random(1)));
   });
 

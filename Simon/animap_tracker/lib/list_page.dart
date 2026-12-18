@@ -6,6 +6,7 @@ import 'package:animap_tracker/main.dart';
 import 'package:animap_tracker/models.dart';
 import 'package:animap_tracker/theme.dart';
 import 'package:animap_tracker/widgets.dart';
+import 'package:animap_tracker/zone_page.dart';
 
 class ListPage extends StatefulWidget {
   const ListPage({super.key});
@@ -127,6 +128,7 @@ class _AnimalTile extends StatelessWidget {
     final state = context.watch<AppState>();
     final last = state.positionsOf(animal.id).lastOrNull;
     // Le menu se construit au moment du clic, trop tard pour traduire
+    final zone = context.tr('_zone');
     final rename = context.tr('_rename');
     final delete = context.tr('_delete');
 
@@ -166,6 +168,10 @@ class _AnimalTile extends StatelessWidget {
           PopupMenuButton<void Function(BuildContext)>(
             onSelected: (action) => action(context),
             itemBuilder: (context) => [
+              PopupMenuItem(
+                value: (context) => ZonePage.open(context, animal),
+                child: Text(zone),
+              ),
               PopupMenuItem(value: _rename, child: Text(rename)),
               PopupMenuItem(value: _delete, child: Text(delete)),
             ],

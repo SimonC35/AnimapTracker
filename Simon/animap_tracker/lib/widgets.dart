@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:animap_tracker/app_state.dart';
+import 'package:animap_tracker/models.dart';
 import 'package:animap_tracker/theme.dart';
 
 /// Titre d'une partie de page.
@@ -93,4 +94,32 @@ class ZoneStatus extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Animal sur une carte.
+class AnimalMarker extends StatelessWidget {
+  const AnimalMarker(this.animal, {super.key});
+
+  final Animal animal;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: animal.name,
+    button: true,
+    child: Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: Border.all(color: animalColor(animal.id), width: 3),
+      ),
+      child: ExcludeSemantics(
+        child: Text(
+          speciesEmoji(animal.species),
+          style: const TextStyle(fontSize: 20),
+          textScaler: TextScaler.noScaling,
+        ),
+      ),
+    ),
+  );
 }

@@ -14,7 +14,7 @@ import 'package:animap_tracker/locales/brz.dart';
 import 'package:animap_tracker/locales/en.dart';
 import 'package:animap_tracker/locales/fr.dart';
 import 'package:animap_tracker/main.dart';
-import 'package:animap_tracker/map_page.dart';
+import 'package:animap_tracker/osm.dart';
 import 'package:animap_tracker/repository.dart';
 
 import 'fake_tiles.dart';
@@ -31,7 +31,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     apiUrl = 'http://serveur.test:8000';
-    MapPage.tileProvider = FakeTiles.new;
+    testTileProvider = FakeTiles.new;
   });
 
   Future<void> fillFields(WidgetTester tester) async {

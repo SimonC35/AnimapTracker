@@ -112,7 +112,7 @@ void main() {
     final data = await demo().load();
     expect(data.animals, hasLength(3));
     expect(data.zones, hasLength(3));
-    expect(data.positions[1], hasLength(288));
+    expect(data.positions, isEmpty);
   });
 
   test('les alertes gardent toutes leurs informations', () {

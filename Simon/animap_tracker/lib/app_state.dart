@@ -5,13 +5,20 @@ import 'package:provider/provider.dart';
 
 import 'package:animap_tracker/localization.dart';
 import 'package:animap_tracker/models.dart';
+import 'package:animap_tracker/notifications.dart';
 import 'package:animap_tracker/repository.dart';
 
 /// État partagé par toutes les pages : langue, compte, animaux et positions.
 class AppState extends ChangeNotifier {
-  AppState(this._repository);
+  AppState(this._repository, {this._notifications});
+
+  /// L'animal doit dépasser sa zone d'autant de mètres pour être déclaré
+  /// sorti : l'imprécision du GPS ne déclenche pas d'alerte.
+  static const exitMargin = 20.0;
+  static const _maxAlerts = 200;
 
   final Repository _repository;
+  final Notifications? _notifications;
   AppData? _data;
   Timer? _timer;
   bool _refreshing = false;
@@ -25,6 +32,8 @@ class AppState extends ChangeNotifier {
 
   Account? get account => _data?.account;
   List<Animal> get animals => List.unmodifiable(_data?.animals ?? const []);
+
+  /// Alertes, de la plus ancienne à la plus récente.
   List<Alert> get alerts => List.unmodifiable(_data?.alerts ?? const []);
   Zone? zoneOf(int animalId) => _data?.zones[animalId];
 
@@ -32,11 +41,13 @@ class AppState extends ChangeNotifier {
   List<Position> positionsOf(int animalId) =>
       List.unmodifiable(_data?.positions[animalId] ?? const []);
 
+  int get unreadAlerts => alerts.where((a) => !a.read).length;
+
   /// Vrai dans la zone, faux dehors, null sans zone ou sans position.
-  bool? isInZone(int animalId) {
-    final position = positionsOf(animalId).lastOrNull;
-    return position == null ? null : zoneOf(animalId)?.contains(position);
-  }
+  bool? isInZone(int animalId) =>
+      zoneOf(animalId) == null || positionsOf(animalId).isEmpty
+      ? null
+      : !_data!.outside.contains(animalId);
 
   int? _selectedId;
 
@@ -46,7 +57,119 @@ class AppState extends ChangeNotifier {
 
   void selectAnimal(int? id) {
     _selectedId = id;
+    focus = null;
     _notify();
+  }
+
+  /// Endroit précis à montrer sur la carte. [focusCount] change à chaque
+  /// demande, pour y revenir même si c'est deux fois le même.
+  Position? focus;
+  int focusCount = 0;
+
+  /// Marque l'alerte comme lue et prépare la carte à l'endroit concerné.
+  Future<void> openAlert(int alertId) async {
+    final alert = alerts.where((a) => a.id == alertId).firstOrNull;
+    if (alert == null) return;
+    _selectedId = alert.animalId;
+    focus = alert.position;
+    focusCount++;
+    await markRead({alertId});
+  }
+
+  Future<void> markRead(Set<int> ids) async {
+    final data = _data;
+    if (data == null) return;
+    data.alerts = [
+      for (final a in data.alerts) ids.contains(a.id) ? a.asRead() : a,
+    ];
+    await _changed(data);
+  }
+
+  Future<void> removeAlerts(Set<int> ids) async {
+    final data = _data;
+    if (data == null) return;
+    data.alerts.removeWhere((a) => ids.contains(a.id));
+    await _changed(data);
+  }
+
+  /// Enregistre la zone et vérifie tout de suite si l'animal y est.
+  Future<void> setZone(int animalId, Zone zone) async {
+    final data = _data;
+    if (data == null) return;
+    data.zones[animalId] = zone;
+    data.outside.remove(animalId);
+    final last = positionsOf(animalId).lastOrNull;
+    if (last != null) _checkZone(data, animalId, [last]);
+    await _changed(data);
+  }
+
+  Future<void> removeZone(int animalId) async {
+    final data = _data;
+    if (data == null) return;
+    data.zones.remove(animalId);
+    data.outside.remove(animalId);
+    await _changed(data);
+  }
+
+  /// Crée une alerte à chaque sortie de zone et à chaque retour. Tant que
+  /// l'animal reste dehors, il n'y en a pas d'autre.
+  /// [history] : trajet du premier démarrage, déjà lu et sans notification.
+  void _checkZone(
+    AppData data,
+    int animalId,
+    List<Position> added, {
+    bool history = false,
+  }) {
+    final zone = data.zones[animalId];
+    if (zone == null) return;
+    for (final position in added) {
+      final wasOutside = data.outside.contains(animalId);
+      final distance = distanceMeters(
+        zone.lat,
+        zone.lon,
+        position.lat,
+        position.lon,
+      );
+      final isOutside =
+          distance > zone.radius + (wasOutside ? 0 : exitMargin);
+      if (isOutside == wasOutside) continue;
+
+      isOutside ? data.outside.add(animalId) : data.outside.remove(animalId);
+      final alert = Alert(
+        id: data.alerts.fold(0, (id, a) => a.id > id ? a.id : id) + 1,
+        animalId: animalId,
+        type: isOutside ? AlertType.exit : AlertType.entry,
+        position: position,
+        // Un retour est une simple information, pas une alerte à traiter
+        read: history || !isOutside,
+      );
+      data.alerts.add(alert);
+      // Seulement pour la position actuelle, pas pour une absence rattrapée
+      if (!history && identical(position, added.last)) _send(data, alert);
+    }
+    if (data.alerts.length > _maxAlerts) {
+      data.alerts.sort((a, b) => a.position.date.compareTo(b.position.date));
+      data.alerts.removeRange(0, data.alerts.length - _maxAlerts);
+    }
+  }
+
+  void _send(AppData data, Alert alert) {
+    final notifications = _notifications;
+    if (notifications == null) return;
+    final texts = AppLocalization(lang: lang);
+    final name = data.animals.firstWhere((a) => a.id == alert.animalId).name;
+    unawaited(
+      notifications
+          .show(
+            animalId: alert.animalId,
+            alertId: alert.id,
+            channel: texts.translation('_alerts'),
+            title: '$name ${texts.translation(alertKey(alert.type))}',
+            body: texts.translation('_openMap'),
+          )
+          // L'alerte reste visible dans l'app si la notification échoue
+          .catchError((Object e) => debugPrint('Notification : $e')),
+    );
   }
 
   Future<void> addAnimal(String name, Species species) async {
@@ -79,6 +202,7 @@ class AppState extends ChangeNotifier {
     data.animals.removeWhere((a) => a.id == id);
     data.zones.remove(id);
     data.positions.remove(id);
+    data.outside.remove(id);
     data.alerts.removeWhere((a) => a.animalId == id);
     await _changed(data);
   }
@@ -128,6 +252,11 @@ class AppState extends ChangeNotifier {
     _timer = Timer.periodic(_repository.refreshInterval, (_) => refresh());
     _notify();
     unawaited(refresh());
+    unawaited(
+      _notifications?.askPermission().catchError(
+        (Object e) => debugPrint('Notifications : $e'),
+      ),
+    );
   }
 
   /// Ajoute les nouvelles positions et oublie celles de plus de 24 heures.
@@ -147,6 +276,7 @@ class AppState extends ChangeNotifier {
           for (final p in [...known, ...added])
             if (!p.date.isBefore(limit)) p,
         ];
+        _checkZone(data, animal.id, added, history: known.isEmpty);
       }
       offline = false;
       await _repository.save(data);
@@ -178,3 +308,7 @@ extension Translation on BuildContext {
     return AppLocalization(lang: lang).translation(key);
   }
 }
+
+/// Clé de traduction : « Rex » + « est sorti de sa zone ».
+String alertKey(AlertType type) =>
+    type == AlertType.exit ? '_alertExit' : '_alertEntry';

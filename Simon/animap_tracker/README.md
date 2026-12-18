@@ -56,7 +56,10 @@ lib/
 ├── home.dart          # Accueil
 ├── map_page.dart      # Carte (flutter_map)
 ├── list_page.dart     # Liste des animaux
-├── alert_page.dart    # Alertes (à développer)
+├── alert_page.dart    # Historique des alertes
+├── zone_page.dart     # Réglage de la zone d'un animal
+├── notifications.dart # Notifications Android
+├── osm.dart           # Fond de carte OpenStreetMap
 ├── settings_page.dart # Onglet Paramètres (langue et déconnexion)
 ├── localization.dart  # Gestion des langues
 └── locales/           # Traductions (FR, EN, breton)
@@ -74,7 +77,7 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 
 ## Limites connues
 
-- La page Alertes est vide pour l'instant.
+- Les zones ne sont surveillées que quand l'application tourne.
 - Les échanges avec le serveur se font en HTTP non chiffré.
 
 ## Dépendances principales
@@ -85,4 +88,5 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 | `provider` | Gestion d'état |
 | `shared_preferences` | Sauvegarde sur le téléphone |
 | `http` | Requêtes vers l'API Django |
+| `flutter_local_notifications` | Notifications Android |
 | `flutter_map`, `latlong2` | Carte OpenStreetMap |

@@ -67,15 +67,15 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 4 : zones et alertes
 
-- [ ] Éditeur de zone : appui pour le centre, curseur pour le rayon, enregistrement.
-- [ ] Calcul de la distance entre la position et le centre.
-- [ ] Alerte à la sortie de zone, et une seule tant que l'animal reste dehors.
-- [ ] Information au retour dans la zone.
-- [ ] Marge de tolérance, pour éviter les fausses alertes dues à l'imprécision du GPS.
-- [ ] Page Alertes : historique, lues et non lues, filtre par animal, suppression.
-- [ ] Nombre d'alertes non lues sur l'onglet.
-- [ ] Notification Android avec `flutter_local_notifications`, et demande d'autorisation (Android 13 et plus).
-- [ ] Appui sur une alerte : ouvre la carte à l'endroit de la sortie.
+- [x] Éditeur de zone : appui pour le centre, curseur pour le rayon, enregistrement.
+- [x] Calcul de la distance entre la position et le centre.
+- [x] Alerte à la sortie de zone, et une seule tant que l'animal reste dehors.
+- [x] Information au retour dans la zone.
+- [x] Marge de tolérance, pour éviter les fausses alertes dues à l'imprécision du GPS.
+- [x] Page Alertes : historique, lues et non lues, filtre par animal, suppression.
+- [x] Nombre d'alertes non lues sur l'onglet.
+- [x] Notification Android avec `flutter_local_notifications`, et demande d'autorisation (Android 13 et plus).
+- [x] Appui sur une alerte : ouvre la carte à l'endroit de la sortie.
 
 **Terminé quand** : un animal simulé sort de son rayon, et l'alerte arrive dans l'app et en notification.
 

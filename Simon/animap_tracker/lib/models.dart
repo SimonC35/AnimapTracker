@@ -87,6 +87,14 @@ class Alert {
   final Position position;
   final bool read;
 
+  Alert asRead() => Alert(
+    id: id,
+    animalId: animalId,
+    type: type,
+    position: position,
+    read: true,
+  );
+
   Alert.fromJson(Map<String, dynamic> json)
     : id = json['id'] as int,
       animalId = json['animalId'] as int,
