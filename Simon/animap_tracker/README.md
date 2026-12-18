@@ -1,7 +1,7 @@
-# Animap Tracker — Application mobile Flutter
+# Animap Tracker : Application mobile Flutter
 
-> Projet de fin d'étude — BTS CIEL (Cybersécurité, Informatique et réseaux, ELectronique)
-> Janvier 2025 — Juin 2025
+> Projet de fin d'étude : BTS CIEL (Cybersécurité, Informatique et réseaux, ELectronique)
+> De janvier 2025 à juin 2025
 
 Application mobile de suivi GPS d'animaux, développée avec Flutter. Elle constitue la partie interface utilisateur principale du projet Animap Tracker.
 
@@ -23,16 +23,16 @@ Application mobile de suivi GPS d'animaux, développée avec Flutter. Elle const
 # Installer les dépendances
 flutter pub get
 
-# Lancer en indiquant l'adresse du serveur Django
-flutter run --dart-define=API_URL=http://192.168.1.10:8000
+# Lancer avec des données simulées, sans serveur
+flutter run
 
-# Lancer en démonstration, sans serveur ni connexion
-flutter run --dart-define=DEMO=true
+# Lancer avec le vrai serveur Django
+flutter run --dart-define=API_URL=http://192.168.1.10:8000
 
 # Lancer les tests
 flutter test
 
-# Compiler un APK Android (release)
+# Compiler un APK Android autonome, avec des données simulées
 flutter build apk --release
 
 # Compiler pour iOS (macOS requis)
@@ -44,7 +44,8 @@ flutter build ios --release
 ```
 lib/
 ├── main.dart          # Point d'entrée + navigation principale
-├── config.dart        # Adresse du serveur et mode démonstration
+├── config.dart        # Adresse du serveur (sans adresse : mode démonstration)
+├── demo_data.dart     # Positions GPS simulées
 ├── first_page.dart    # Connexion
 ├── account_page.dart  # Création de compte
 ├── home.dart          # Accueil
@@ -56,6 +57,15 @@ lib/
 └── locales/           # Traductions (FR, EN, breton)
 assets/html/map.html   # Carte Leaflet
 ```
+
+## Mode démonstration
+
+Sans `API_URL`, l'application fonctionne sans serveur :
+
+- la connexion et la création de compte acceptent n'importe quelle saisie, rien n'est enregistré ;
+- la carte affiche 24 heures de positions simulées d'un animal près de Lannion (288 points, un toutes les 5 minutes).
+
+Une connexion Internet reste nécessaire pour le fond de carte.
 
 ## Limites connues
 
