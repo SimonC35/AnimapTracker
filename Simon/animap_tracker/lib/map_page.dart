@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:animap_tracker/config.dart';
+import 'package:animap_tracker/demo_data.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
@@ -26,8 +28,10 @@ class _MapPageState extends State<MapPage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       // Sans baseUrl, aucun Referer n'est envoyé et OpenStreetMap bloque les tuiles
       ..loadHtmlString(
-        fileHtml.replaceAll('__API_URL__', apiUrl),
-        baseUrl: '$apiUrl/',
+        fileHtml
+            .replaceAll('__API_URL__', apiUrl)
+            .replaceAll('__DEMO_POINTS__', jsonEncode(demoMode ? demoPoints() : null)),
+        baseUrl: demoMode ? 'http://animap-tracker.localhost/' : '$apiUrl/',
       );
 
     if (!mounted) return;

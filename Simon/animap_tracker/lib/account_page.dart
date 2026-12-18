@@ -33,6 +33,13 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> _register() async {
+    if (demoMode) {
+      Navigator.push(context,
+                MaterialPageRoute(builder: (context) => MyHomePage()),
+              );
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -81,59 +88,62 @@ class _AccountPageState extends State<AccountPage> {
       appBar: AppBar(title: Text(
         AppLocalization(lang: lang).translation("_account"),
       )),
-      body: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.lock, size: 80, color: const Color.fromARGB(255, 66, 150, 101)),
+      // Défile quand le clavier réduit la hauteur disponible
+      body: Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock, size: 80, color: const Color.fromARGB(255, 66, 150, 101)),
 
-            SizedBox(height: 20),
+              SizedBox(height: 20),
 
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: AppLocalization(lang: lang).translation("_user"),
-                border: OutlineInputBorder(),
-                suffixIcon: Icon(Icons.mail, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+              TextField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  labelText: AppLocalization(lang: lang).translation("_user"),
+                  border: OutlineInputBorder(),
+                  suffixIcon: Icon(Icons.mail, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                ),
               ),
-            ),
 
-            SizedBox(height: 10),
+              SizedBox(height: 10),
 
-            TextField(
-              controller: _emailController,
-              decoration: InputDecoration(
-                labelText: AppLocalization(lang: lang).translation("_mail"),
-                border: OutlineInputBorder(),
-                suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+              TextField(
+                controller: _emailController,
+                decoration: InputDecoration(
+                  labelText: AppLocalization(lang: lang).translation("_mail"),
+                  border: OutlineInputBorder(),
+                  suffixIcon: Icon(Icons.person, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                ),
               ),
-            ),
 
-            SizedBox(height: 10),
+              SizedBox(height: 10),
 
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: AppLocalization(lang: lang).translation("_pass"),
-                border: OutlineInputBorder(),
-                suffixIcon: Icon(Icons.lock, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+              TextField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: AppLocalization(lang: lang).translation("_pass"),
+                  border: OutlineInputBorder(),
+                  suffixIcon: Icon(Icons.lock, size: 20, color: const Color.fromARGB(255, 66, 150, 101)),
+                ),
               ),
-            ),
 
-            SizedBox(height: 20),
+              SizedBox(height: 20),
 
-            if (_errorMessage.isNotEmpty)
-              Text(_errorMessage, style: TextStyle(color: Colors.red)),
-            SizedBox(height: 10),
+              if (_errorMessage.isNotEmpty)
+                Text(_errorMessage, style: TextStyle(color: Colors.red)),
+              SizedBox(height: 10),
 
-            ElevatedButton(
-              onPressed: _isLoading ? null : _register,
-              child: Text(
-                AppLocalization(lang: lang).translation("_account"),
-            )),
-          ],
+              ElevatedButton(
+                onPressed: _isLoading ? null : _register,
+                child: Text(
+                  AppLocalization(lang: lang).translation("_account"),
+              )),
+            ],
+          ),
         ),
       ),
     );

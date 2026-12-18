@@ -1,10 +1,7 @@
-/// Adresse du serveur Django, modifiable au lancement :
+/// Adresse du serveur Django, à indiquer au lancement ou à la compilation :
 /// flutter run --dart-define=API_URL=http://192.168.1.10:8000
-const String apiUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://172.20.14.7:8000',
-);
+///
+/// Sans adresse, l'application fonctionne seule avec des données simulées.
+String apiUrl = const String.fromEnvironment('API_URL');
 
-/// Ouvre l'application sans serveur, pour une démonstration :
-/// flutter run --dart-define=DEMO=true
-const bool demoMode = bool.fromEnvironment('DEMO');
+bool get demoMode => apiUrl.isEmpty;

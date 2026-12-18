@@ -113,15 +113,26 @@
       }
     }
 
+    // Positions simulées en mode démonstration, sinon null
+    const demoPoints = __DEMO_POINTS__;
+
     document.getElementById('gpsForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const count = document.getElementById('pointCount').value;
+
+      if (demoPoints) {
+        updateMap(demoPoints.slice(0, Number(count)));
+        return;
+      }
 
       fetch(`__API_URL__/api/gps-data/last/${count}/`)
         .then(res => res.json())
         .then(data => updateMap(data))
         .catch(err => alert("Erreur de chargement des données : " + err));
     });
+
+    // En démonstration, la dernière position s'affiche dès l'ouverture
+    if (demoPoints) updateMap(demoPoints.slice(0, 1));
   </script>
 </body>
 </html>
