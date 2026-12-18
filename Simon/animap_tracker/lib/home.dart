@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-// Main Class => global var (lang)
+// Main Class => NavigationProvider
 import 'package:animap_tracker/main.dart';
 
 class Home extends StatefulWidget {
@@ -16,7 +16,6 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     var height_ = MediaQuery.of(context).size.height;
 
-    print(lang);
     return Scaffold(
       body: Column(
         children: [
