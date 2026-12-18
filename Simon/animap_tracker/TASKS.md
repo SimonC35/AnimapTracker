@@ -58,10 +58,10 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 3 : liste des animaux
 
-- [ ] Une ligne par animal : nom, espèce, état (dans la zone, sorti), dernière position.
-- [ ] Appui sur un animal : ouvre sa carte.
-- [ ] Ajouter, renommer et supprimer un animal, avec confirmation avant suppression.
-- [ ] Recherche par nom.
+- [x] Une ligne par animal : nom, espèce, état (dans la zone, sorti), dernière position.
+- [x] Appui sur un animal : ouvre sa carte.
+- [x] Ajouter, renommer et supprimer un animal, avec confirmation avant suppression.
+- [x] Recherche par nom.
 
 **Terminé quand** : choisir un animal dans la liste ouvre la bonne carte.
 

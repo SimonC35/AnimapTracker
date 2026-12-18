@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/theme.dart';
 
 /// Titre d'une partie de page.
@@ -60,4 +62,35 @@ class EmptyState extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// État d'un animal : dans sa zone, sorti, ou sans zone.
+class ZoneStatus extends StatelessWidget {
+  const ZoneStatus(this.animalId, {super.key});
+
+  final int animalId;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final (icon, color, key) = switch (state.isInZone(animalId)) {
+      true => (Icons.check_circle, AppColors.green, '_inZone'),
+      false => (Icons.warning, Colors.red.shade700, '_outOfZone'),
+      null when state.positionsOf(animalId).isEmpty => (
+        Icons.gps_off,
+        Colors.grey.shade700,
+        '_noPosition',
+      ),
+      null => (Icons.circle_outlined, Colors.grey.shade700, '_noZone'),
+    };
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(context.tr(key), style: TextStyle(color: color)),
+        ),
+      ],
+    );
+  }
 }

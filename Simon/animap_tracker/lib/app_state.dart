@@ -32,6 +32,12 @@ class AppState extends ChangeNotifier {
   List<Position> positionsOf(int animalId) =>
       List.unmodifiable(_data?.positions[animalId] ?? const []);
 
+  /// Vrai dans la zone, faux dehors, null sans zone ou sans position.
+  bool? isInZone(int animalId) {
+    final position = positionsOf(animalId).lastOrNull;
+    return position == null ? null : zoneOf(animalId)?.contains(position);
+  }
+
   int? _selectedId;
 
   /// Animal affiché sur la carte, ou null pour les montrer tous.
@@ -41,6 +47,45 @@ class AppState extends ChangeNotifier {
   void selectAnimal(int? id) {
     _selectedId = id;
     _notify();
+  }
+
+  Future<void> addAnimal(String name, Species species) async {
+    final data = _data;
+    if (data == null) return;
+    // Plus petit numéro libre : le collier du serveur est toujours le 1
+    var id = 1;
+    while (data.animals.any((a) => a.id == id)) {
+      id++;
+    }
+    data.animals.add(Animal(id: id, name: name, species: species));
+    await _changed(data);
+    await refresh();
+  }
+
+  Future<void> renameAnimal(int id, String name) async {
+    final data = _data;
+    if (data == null) return;
+    data.animals = [
+      for (final a in data.animals)
+        a.id == id ? Animal(id: id, name: name, species: a.species) : a,
+    ];
+    await _changed(data);
+  }
+
+  /// Supprime aussi la zone, le trajet et les alertes de l'animal.
+  Future<void> removeAnimal(int id) async {
+    final data = _data;
+    if (data == null) return;
+    data.animals.removeWhere((a) => a.id == id);
+    data.zones.remove(id);
+    data.positions.remove(id);
+    data.alerts.removeWhere((a) => a.animalId == id);
+    await _changed(data);
+  }
+
+  Future<void> _changed(AppData data) async {
+    _notify();
+    await _repository.save(data);
   }
 
   Future<void> loadLang() async {

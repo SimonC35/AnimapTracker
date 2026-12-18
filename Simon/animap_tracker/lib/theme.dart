@@ -39,3 +39,6 @@ String formatDate(DateTime date) {
   return '${two(d.day)}/${two(d.month)}/${d.year} '
       '${two(d.hour)}:${two(d.minute)}';
 }
+
+/// Clé de traduction du nom de l'espèce.
+String speciesKey(Species species) => '_${species.name}';

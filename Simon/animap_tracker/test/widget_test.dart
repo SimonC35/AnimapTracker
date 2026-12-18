@@ -10,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:animap_tracker/account_page.dart';
 import 'package:animap_tracker/app_state.dart';
 import 'package:animap_tracker/config.dart';
-import 'package:animap_tracker/localization.dart';
+import 'package:animap_tracker/locales/brz.dart';
+import 'package:animap_tracker/locales/en.dart';
+import 'package:animap_tracker/locales/fr.dart';
 import 'package:animap_tracker/main.dart';
 import 'package:animap_tracker/map_page.dart';
 import 'package:animap_tracker/repository.dart';
@@ -212,18 +214,9 @@ void main() {
     expect(find.text('English'), findsOneWidget); // retour au français
   });
 
-  test('chaque langue a tous les textes', () {
-    const keys = [
-      '_user', '_mail', '_pass', '_home', '_list', '_map', '_alert',
-      '_setting', '_login', '_account', '_listText', '_alertText',
-      'changeLanguage', '_logout', '_errorEmpty', '_errorLogin',
-      '_errorRegister', '_errorNetwork', '_all', '_noPosition',
-      '_mapError', '_positionsError', '_retry', '_recenter', '_close',
-    ];
-    for (final l in AppLocalization.languages()) {
-      for (final key in keys) {
-        expect(AppLocalization(lang: l).translation(key), isNot(key));
-      }
-    }
+  test('les trois langues ont les mêmes textes', () {
+    final keys = FrLang().locales.keys.toSet();
+    expect(EnLang().locales.keys.toSet(), keys);
+    expect(BzhLang().locales.keys.toSet(), keys);
   });
 }

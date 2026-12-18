@@ -12,7 +12,6 @@ class EnLang {
     "_login": "Login",
     "_account" : "Create account",
 
-    "_listText": "Maps lists",
     "_alertText": "Alert page",
 
     "_logout": "Log out",
@@ -28,6 +27,26 @@ class EnLang {
     "_retry": "Retry",
     "_recenter": "Recentre",
     "_close": "Close",
+
+    "_myAnimals": "My animals",
+    "_add": "Add",
+    "_rename": "Rename",
+    "_delete": "Delete",
+    "_deleteText": "Its zone, track and alerts will also be deleted.",
+    "_cancel": "Cancel",
+    "_save": "Save",
+    "_search": "Search",
+    "_animalName": "Animal name",
+    "_noAnimal": "No animal. Add the first one!",
+    "_noResult": "No animal found.",
+    "_lastPosition": "Last position:",
+    "_inZone": "In the zone",
+    "_outOfZone": "Out of the zone",
+    "_noZone": "No zone",
+    "_dog": "Dog",
+    "_cat": "Cat",
+    "_rabbit": "Rabbit",
+    "_other": "Other",
 
     "changeLanguage": "Brezhoneg",
   };

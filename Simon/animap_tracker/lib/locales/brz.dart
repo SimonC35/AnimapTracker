@@ -12,7 +12,6 @@ class BzhLang {
     "_login": "Kevreañ",
     "_account" : "Krouiñ ur gont",
     
-    "_listText": "Roll ar c'hartennoù",
     "_alertText": "Pajenn ar galvoù-diwall",
 
     "_logout": "Digevreañ",
@@ -28,6 +27,26 @@ class BzhLang {
     "_retry": "Klask en-dro",
     "_recenter": "Kreizañ en-dro",
     "_close": "Serriñ",
+
+    "_myAnimals": "Va loened",
+    "_add": "Ouzhpennañ",
+    "_rename": "Adenvel",
+    "_delete": "Dilemel",
+    "_deleteText": "Dilamet e vo ivez e dakad, e hent hag e c'halvoù-diwall.",
+    "_cancel": "Nullañ",
+    "_save": "Enrollañ",
+    "_search": "Klask",
+    "_animalName": "Anv al loen",
+    "_noAnimal": "Loen ebet. Ouzhpennit an hini kentañ!",
+    "_noResult": "N'eus bet kavet loen ebet.",
+    "_lastPosition": "Lec'hiadur diwezhañ:",
+    "_inZone": "En takad",
+    "_outOfZone": "Er-maez eus an takad",
+    "_noZone": "Takad ebet",
+    "_dog": "Ki",
+    "_cat": "Kazh",
+    "_rabbit": "Konikl",
+    "_other": "All",
 
     "changeLanguage": "Français",
   };

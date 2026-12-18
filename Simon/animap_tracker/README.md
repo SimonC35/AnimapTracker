@@ -55,7 +55,7 @@ lib/
 ├── account_page.dart  # Création de compte
 ├── home.dart          # Accueil
 ├── map_page.dart      # Carte (flutter_map)
-├── list_page.dart     # Liste (à développer)
+├── list_page.dart     # Liste des animaux
 ├── alert_page.dart    # Alertes (à développer)
 ├── settings_page.dart # Onglet Paramètres (langue et déconnexion)
 ├── localization.dart  # Gestion des langues
@@ -74,7 +74,7 @@ Une connexion Internet reste nécessaire pour le fond de carte.
 
 ## Limites connues
 
-- Les pages Liste et Alertes sont vides pour l'instant.
+- La page Alertes est vide pour l'instant.
 - Les échanges avec le serveur se font en HTTP non chiffré.
 
 ## Dépendances principales

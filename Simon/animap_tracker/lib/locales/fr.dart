@@ -12,7 +12,6 @@ class FrLang {
     "_login": "Se connecter",
     "_account" : "Créer un compte",
     
-    "_listText": "Liste des cartes",
     "_alertText": "Alerte page",
 
     "_logout": "Se déconnecter",
@@ -28,6 +27,26 @@ class FrLang {
     "_retry": "Réessayer",
     "_recenter": "Recentrer",
     "_close": "Fermer",
+
+    "_myAnimals": "Mes animaux",
+    "_add": "Ajouter",
+    "_rename": "Renommer",
+    "_delete": "Supprimer",
+    "_deleteText": "Sa zone, son trajet et ses alertes seront aussi supprimés.",
+    "_cancel": "Annuler",
+    "_save": "Enregistrer",
+    "_search": "Rechercher",
+    "_animalName": "Nom de l'animal",
+    "_noAnimal": "Aucun animal. Ajoutez le premier !",
+    "_noResult": "Aucun animal trouvé.",
+    "_lastPosition": "Dernière position :",
+    "_inZone": "Dans la zone",
+    "_outOfZone": "Sorti de la zone",
+    "_noZone": "Pas de zone",
+    "_dog": "Chien",
+    "_cat": "Chat",
+    "_rabbit": "Lapin",
+    "_other": "Autre",
 
     "changeLanguage": "English",
   };
