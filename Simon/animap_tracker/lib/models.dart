@@ -66,8 +66,17 @@ class Zone {
 
   Map<String, dynamic> toJson() => {'lat': lat, 'lon': lon, 'radius': radius};
 
+  /// L'animal doit dépasser sa zone d'autant de mètres pour être déclaré
+  /// sorti : l'imprécision du GPS ne déclenche pas d'alerte.
+  static const exitMargin = 20.0;
+
   bool contains(Position position) =>
       distanceMeters(lat, lon, position.lat, position.lon) <= radius;
+
+  /// Une fois sorti, l'animal doit vraiment rentrer dans le cercle.
+  bool isOutside(Position position, {required bool wasOutside}) =>
+      distanceMeters(lat, lon, position.lat, position.lon) >
+      radius + (wasOutside ? 0 : exitMargin);
 }
 
 enum AlertType { exit, entry }
@@ -133,4 +142,27 @@ double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
       pow(sin((lat2 - lat1) * rad / 2), 2) +
       cos(lat1 * rad) * cos(lat2 * rad) * pow(sin((lon2 - lon1) * rad / 2), 2);
   return 2 * earthRadius * asin(min(1, sqrt(a)));
+}
+
+/// Distance parcourue en mètres, et temps passé hors de la zone (null sans
+/// zone), depuis [since].
+({double distance, Duration? outside}) trackStats(
+  List<Position> positions,
+  Zone? zone,
+  DateTime since,
+) {
+  var distance = 0.0;
+  var outside = Duration.zero;
+  var isOutside = false;
+  Position? previous;
+  for (final p in positions) {
+    if (p.date.isBefore(since)) continue;
+    if (previous != null) {
+      distance += distanceMeters(previous.lat, previous.lon, p.lat, p.lon);
+      if (isOutside) outside += p.date.difference(previous.date);
+    }
+    isOutside = zone?.isOutside(p, wasOutside: isOutside) ?? false;
+    previous = p;
+  }
+  return (distance: distance, outside: zone == null ? null : outside);
 }

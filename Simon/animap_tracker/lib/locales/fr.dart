@@ -60,6 +60,13 @@ class FrLang {
     "_zoneHelp": "Touchez la carte pour placer le centre, puis réglez le rayon.",
     "_radius": "Rayon",
 
+    "_seeAll": "Tout voir",
+    "_lastAlerts": "Dernières alertes",
+    "_today": "Aujourd'hui",
+    "_distance": "Distance",
+    "_outsideTime": "Hors zone",
+    "_demo": "Données simulées",
+
     "changeLanguage": "English",
   };
 }

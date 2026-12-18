@@ -42,3 +42,17 @@ String formatDate(DateTime date) {
 
 /// Clé de traduction du nom de l'espèce.
 String speciesKey(Species species) => '_${species.name}';
+
+/// 850 m, puis 1,2 km (ou 1.2 km en anglais).
+String formatDistance(double meters, String lang) {
+  if (meters < 1000) return '${meters.round()} m';
+  final km = (meters / 1000).toStringAsFixed(1);
+  return '${lang == 'en' ? km : km.replaceAll('.', ',')} km';
+}
+
+/// 12 min, puis 1 h 05.
+String formatDuration(Duration duration) {
+  final minutes = duration.inMinutes;
+  if (minutes < 60) return '$minutes min';
+  return '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
+}

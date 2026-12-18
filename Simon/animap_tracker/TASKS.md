@@ -22,7 +22,7 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 0 : bugs
 
-- [ ] **Clavier absent à la connexion** sur le téléphone. Cause inconnue : le code demande bien le clavier. Il manque le modèle du téléphone, la version d'Android et les journaux (USB).
+- [x] **Clavier absent à la connexion** : vérifié sur le téléphone avec l'APK du 18/12/2026.
 - [x] **Retour Android** : depuis l'accueil, le bouton retour ramène à la connexion.
 - [x] **Pas de déconnexion** dans l'app.
 - [x] **Langue oubliée** à chaque redémarrage.
@@ -83,12 +83,12 @@ Périmètre : uniquement `Simon/animap_tracker`. Les parties de Matts, Mateo et 
 
 ## Étape 5 : accueil
 
-- [ ] Mini-carte avec la dernière position de tous les animaux.
-- [ ] Mes animaux, avec leur état.
-- [ ] Dernières alertes et nombre de non lues.
-- [ ] Statistiques du jour : distance parcourue et temps hors zone.
-- [ ] Chaque widget ouvre la page correspondante.
-- [ ] Bandeau discret « Données simulées » en démo.
+- [x] Mini-carte avec la dernière position de tous les animaux.
+- [x] Mes animaux, avec leur état.
+- [x] Dernières alertes et nombre de non lues.
+- [x] Statistiques du jour : distance parcourue et temps hors zone.
+- [x] Chaque widget ouvre la page correspondante.
+- [x] Bandeau discret « Données simulées » en démo.
 
 **Terminé quand** : l'accueil se met à jour seul quand une position arrive.
 

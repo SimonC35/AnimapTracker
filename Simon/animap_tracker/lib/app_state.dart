@@ -12,9 +12,6 @@ import 'package:animap_tracker/repository.dart';
 class AppState extends ChangeNotifier {
   AppState(this._repository, {this._notifications});
 
-  /// L'animal doit dépasser sa zone d'autant de mètres pour être déclaré
-  /// sorti : l'imprécision du GPS ne déclenche pas d'alerte.
-  static const exitMargin = 20.0;
   static const _maxAlerts = 200;
 
   final Repository _repository;
@@ -124,14 +121,7 @@ class AppState extends ChangeNotifier {
     if (zone == null) return;
     for (final position in added) {
       final wasOutside = data.outside.contains(animalId);
-      final distance = distanceMeters(
-        zone.lat,
-        zone.lon,
-        position.lat,
-        position.lon,
-      );
-      final isOutside =
-          distance > zone.radius + (wasOutside ? 0 : exitMargin);
+      final isOutside = zone.isOutside(position, wasOutside: wasOutside);
       if (isOutside == wasOutside) continue;
 
       isOutside ? data.outside.add(animalId) : data.outside.remove(animalId);

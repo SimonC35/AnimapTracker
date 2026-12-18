@@ -60,6 +60,13 @@ class EnLang {
     "_zoneHelp": "Tap the map to place the centre, then set the radius.",
     "_radius": "Radius",
 
+    "_seeAll": "See all",
+    "_lastAlerts": "Latest alerts",
+    "_today": "Today",
+    "_distance": "Distance",
+    "_outsideTime": "Out of zone",
+    "_demo": "Simulated data",
+
     "changeLanguage": "Brezhoneg",
   };
 }

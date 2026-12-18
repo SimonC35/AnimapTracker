@@ -207,7 +207,7 @@ void main() {
   testWidgets('éditeur : centre, rayon et enregistrement', (tester) async {
     await openApp(tester);
     state.selectAnimal(1);
-    await tester.tap(find.text('Carte'));
+    await tester.tap(find.byIcon(Icons.map));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Zone'));
     await tester.pumpAndSettle();

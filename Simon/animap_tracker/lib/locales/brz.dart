@@ -60,6 +60,13 @@ class BzhLang {
     "_zoneHelp": "Stokit ouzh ar gartenn evit lakaat ar c'hreiz, ha reizhit ar skin goude.",
     "_radius": "Skin",
 
+    "_seeAll": "Gwelet pep tra",
+    "_lastAlerts": "Galvoù-diwall diwezhañ",
+    "_today": "Hiziv",
+    "_distance": "Hed",
+    "_outsideTime": "Er-maez eus an takad",
+    "_demo": "Roadennoù darvanet",
+
     "changeLanguage": "Français",
   };
 }
